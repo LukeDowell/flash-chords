@@ -15,16 +15,18 @@ Flash Chords (https://flashchords.app) is a piano practice app: it prompts chord
 ## Commands
 
 - `npm run dev` — Next.js dev server on port 3005.
-- `npm run build` — production build (static export to `out/`, consumed by Capacitor).
-- `npm run lint` — `next lint`.
+- `npm run build` — production build; `npm run build:mobile` — static export to `out/`, consumed by Capacitor.
+- `npm run lint` — `eslint .`.
+- `npm run perf` / `npm run perf:progression` — real-Chrome latency and timing harnesses (fake MIDI keyboard) against a server on port 3100; `npm run screens -- --label <name>` — WebKit iPad screenshots of every page. Results go to `perf/results/` (gitignored).
+- On this machine use `npx next build --webpack` / `npx next dev -p 3005 --webpack`: Turbopack can't fetch Google Fonts through the network's TLS inspection (CI is unaffected).
 - `npm test` — Jest in watch mode; `npm run test:ci` for a single run.
 - Single file: `npx jest src/lib/music/Chord.test.ts`; by name: `npx jest -t "voicing"`.
 
-Node >= 18. TypeScript path aliases (`@/lib/*`, `@/components/*`, `@/app/*`, `@/styles/*`, `@/public/*`) are configured in both `tsconfig.json` and `jest.config.js` — keep them in sync.
+Node >= 20.9. TypeScript path aliases (`@/lib/*`, `@/components/*`, `@/app/*`, `@/styles/*`, `@/public/*`) are configured in both `tsconfig.json` and `jest.config.js` — keep them in sync.
 
 ## Architecture
 
-Next.js App Router (`src/app/`) with MUI + Emotion. Routes: `/` (chord practice), `/progression`, `/scale`, `/altscale`, `/api/health`.
+Next.js App Router (`src/app/`) with CSS Modules; shared controls (Button, Select, Checkbox, Chip, Alert, Drawer, icons) in `src/components/ui/`. Routes: `/` (chord practice), `/progression`, `/scale`, `/altscale`, `/api/health`.
 
 - `src/lib/music/` — pure music-theory core: `Note`, `Chord`, `Scale`, `Circle` (circle of fifths), `MidiPiano`. No React or DOM dependencies; heavily unit-tested.
 - `src/lib/midi/` — MIDI access behind a swappable provider (`midi-access.ts`): Web MIDI in browsers, `capacitor-provider.ts` wrapping `@eugabrielsilva/capacitor-midi-device` on iOS.
@@ -55,6 +57,6 @@ Ask the author about looks with screenshots (`npm run screens`) rather than desc
 ## Conventions
 
 - Interactive components and everything under `src/app/` use `'use client'`.
-- Styling: MUI theme in `src/styles/`, flexbox via the `styled` engine; no MUI Grid, no raw CSS files.
+- Styling: CSS Modules next to each component, shared variables in `src/styles/globals.css`, shared controls in `src/components/ui/`; no CSS-in-JS. Prefer native elements (`<select>`, `<dialog>`, `<progress>`) over custom widgets.
 - Jest: `jsdom`, `resetMocks: true`, setup in `src/jest.setup.tsx`. Tests live next to source as `*.test.ts(x)`. Music-theory tests are parameterized tables of manually-validated chords — when fixing a theory bug, add the failing case to the table first.
 - Flats are written as `b` (not `♭`) in code and symbols.

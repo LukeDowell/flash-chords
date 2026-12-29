@@ -5,19 +5,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 - `npm run dev` — Next.js dev server on port 3005.
-- `npm run build` — production build (Next.js).
+- `npm run build` — production build (Next.js); `npm run build:mobile` — static export to `out/` for Capacitor.
 - `npm run start` — serve the built app (respects `PORT`, defaults to 8080).
-- `npm run lint` — `next lint`.
+- `npm run lint` — `eslint .`.
+- `npm run perf` / `npm run perf:progression` — real-Chrome latency and timing harnesses (fake MIDI keyboard) against a server on port 3100; `npm run screens -- --label <name>` — WebKit iPad screenshots of every page. Results go to `perf/results/` (gitignored).
+- On this machine use `npx next build --webpack` / `npx next dev -p 3005 --webpack`: Turbopack can't fetch Google Fonts through the network's TLS inspection (CI is unaffected).
 - `npm test` — Jest in watch mode.
 - `npm run test:ci` — Jest single-run (used in CI).
 - Run a single test file: `npx jest src/lib/music/Chord.test.ts`
 - Run tests by name: `npx jest -t "voicing"`
 
-Node >= 18. TypeScript path aliases (`@/lib/*`, `@/components/*`, `@/app/*`, `@/styles/*`, `@/public/*`) are configured in both `tsconfig.json` and `jest.config.js` — keep them in sync when adding new roots.
+Node >= 20.9. TypeScript path aliases (`@/lib/*`, `@/components/*`, `@/app/*`, `@/styles/*`, `@/public/*`) are configured in both `tsconfig.json` and `jest.config.js` — keep them in sync when adding new roots.
 
 ## Architecture
 
-Next.js App Router (`src/app/`) with MUI + Emotion. Root layout (`src/app/layout.tsx`) wraps children in `AppRouterCacheProvider` + MUI `ThemeProvider` + `AppDrawer` navigation. Routes: `/` (practice), `/progression`, `/scale`, `/altscale`, and `/api/health`.
+Next.js App Router (`src/app/`) with CSS Modules. Root layout (`src/app/layout.tsx`) loads `src/styles/globals.css` and wraps children in `AppDrawer` navigation. Routes: `/` (practice), `/progression`, `/scale`, `/altscale`, and `/api/health`.
 
 The domain lives in `src/lib/`:
 
@@ -45,6 +47,6 @@ Chord voicing correctness is centralized in `Chord.ts` (see the dev-journal note
 
 ## Conventions
 
-- Client components: files under `src/app/` and interactive components use `'use client'` (layout, pages, and MUI-consuming components all do).
-- Styling: MUI theme in `src/styles/`; avoid raw CSS files.
+- Client components: files under `src/app/` and interactive components use `'use client'` (layout, pages, and components with state or effects all do).
+- Styling: CSS Modules next to each component, shared variables in `src/styles/globals.css`, shared controls in `src/components/ui/`; no CSS-in-JS. Follow the design principles in `AGENTS.md`.
 - Jest: `jsdom` environment, `resetMocks: true`, setup in `src/jest.setup.tsx`. Test files live next to source as `*.test.ts(x)`.
