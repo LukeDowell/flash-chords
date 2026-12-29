@@ -38,6 +38,12 @@
   margin-bottom: var(--space-3);
 }
 
+/* Spans the page so the staff measures the full width it can use */
+.staff {
+  width: 100%;
+  padding: 0 var(--space-3);
+}
+
 .staff :global(#vexflow-output) {
   min-height: 280px;
 }

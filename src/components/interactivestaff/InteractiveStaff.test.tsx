@@ -3,6 +3,7 @@ import {InteractiveStaff} from "@/components/interactivestaff/InteractiveStaff";
 import {render, screen, waitFor} from "@testing-library/react";
 import {Chord} from "@/lib/music/Chord";
 import {toNote} from "@/lib/music/Note";
+import {getKey} from "@/lib/music/Circle";
 
 describe('an interactive staff', () => {
   it('should render', () => {
@@ -34,5 +35,17 @@ describe('an interactive staff', () => {
                         )}
       />
     )
+  })
+
+  it('should fit the staff to its container instead of running off the edge', () => {
+    // jsdom has no layout, so the staff falls back to the window width (1024)
+    const chords = Array.from({length: 12}, () => new Chord('Db', 'Major'))
+    const {container} = render(<InteractiveStaff musicKey={getKey('Db')} chords={chords}/>)
+
+    const svg = container.querySelector('svg')!!
+    expect(Number(svg.getAttribute('width'))).toBeLessThanOrEqual(window.innerWidth)
+    const drawn = container.querySelectorAll('.vf-stavenote').length
+    expect(drawn).toBeGreaterThan(0)
+    expect(drawn).toBeLessThan(chords.length)
   })
 })

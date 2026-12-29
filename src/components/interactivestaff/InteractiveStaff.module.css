@@ -1,0 +1,4 @@
+/* Full width so the staff can measure the room it has */
+.container {
+  width: 100%;
+}

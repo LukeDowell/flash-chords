@@ -1,86 +1,99 @@
 'use client'
 
-import React, {useEffect, useState} from "react"
+import React, {RefObject, useEffect, useRef, useState} from "react"
 import {getKey, MusicKey, notesInKey} from "@/lib/music/Circle";
 import {Formatter, Renderer, Stave, Voice} from "vexflow";
 import {Note, placeOnOctave} from "@/lib/music/Note";
-import {useWindowSize} from "@/lib/react/hooks";
 import {Chord} from "@/lib/music/Chord";
 import {notesToStaveNote} from "@/lib/vexMusic";
+import {layoutStaff} from "./layout";
+import styles from "./InteractiveStaff.module.css";
 
-
-type Result = {
-
-  /** Instant that the game started */
-  gameStartTime: number,
-
-  /** Array of Note + instant-note-was-played tuples */
-  notesPlayed: Array<[Note, number]>,
-}
-
-type Config = {
-  beatsPerMinute?: number
-}
+/** Room above the staff for chord symbols, before scaling */
+const STAVE_Y = 75
+/** Staff plus chord symbols plus ledger lines below, before scaling */
+const HEIGHT = 200
+/** Breathing room after the time signature, before scaling */
+const KEY_SIGNATURE_PADDING = 12
+/** --good in globals.css; VexFlow writes SVG attributes, which can't read CSS variables */
+const PLAYED_COLOR = '#2e7d32'
 
 interface Props {
   musicKey?: MusicKey,
+  /** The current chord first, then earlier chords, newest first */
   chords?: Chord[],
+  /** What the player voiced for each earlier chord: chordVoicings[i] belongs to chords[i + 1] */
   chordVoicings?: Array<Note[]>
-  callback?: (r: Result) => any,
-  config?: Config
 }
 
-export function InteractiveStaff(props: Props) {
-  const {
-    musicKey = getKey('C', 'Major'),
-    chords = [],
-    chordVoicings = [],
-    config = {
-      beatsPerMinute: props?.config?.beatsPerMinute || 60,
+/** Container width in CSS pixels, following resizes and iPad rotation */
+function useContainerWidth(ref: RefObject<HTMLDivElement | null>) {
+  const [width, setWidth] = useState(0)
+  useEffect(() => {
+    const element = ref.current
+    if (!element) return
+    // jsdom and pre-layout renders report 0; the window is the best available guess
+    const update = () => setWidth(element.clientWidth || window.innerWidth)
+    update()
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', update)
+      return () => window.removeEventListener('resize', update)
     }
-  } = props
+    const observer = new ResizeObserver(update)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [ref])
+  return width
+}
 
-  const [windowWidth, windowHeight] = useWindowSize()
-  const [gameStartTime, setGameStartTime] = useState<number | undefined>(undefined)
+/**
+ * The current chord and the most recent earlier ones, fitted to the container: the key
+ * signature gets the width VexFlow measures for it, and only as many bars as fit are
+ * drawn, dropping the oldest.
+ */
+export function InteractiveStaff({musicKey = getKey('C', 'Major'), chords = [], chordVoicings = []}: Props) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const outputRef = useRef<HTMLDivElement>(null)
+  const width = useContainerWidth(containerRef)
 
   useEffect(() => {
-    // Grab div and wipe it
-    const renderDiv: HTMLDivElement = document.getElementById('vexflow-output') as HTMLDivElement
-    renderDiv.innerHTML = ''
+    const output = outputRef.current
+    if (!output || width === 0) return
+    output.innerHTML = ''
 
-    // Set up renderer and drawing context
-    const renderer = new Renderer(renderDiv, Renderer.Backends.SVG)
+    const keyName = musicKey.root.withOctave(undefined).toString()
+    const withSignature = (stave: Stave) => stave.addClef('treble').addTimeSignature('4/4').addKeySignature(keyName)
+    // Measure the clef, key signature and time signature rather than guessing a share of
+    // the width: seven sharps need far more room than none
+    const keySignatureWidth = withSignature(new Stave(0, 0, 500)).getNoteStartX() + KEY_SIGNATURE_PADDING
+    const layout = layoutStaff({width, keySignatureWidth, chordCount: Math.max(1, chords.length)})
+
+    const renderer = new Renderer(output, Renderer.Backends.SVG)
+    renderer.resize(width, HEIGHT * layout.scale)
     const context = renderer.getContext()
-    context.resize(windowWidth - (windowWidth / 18), windowHeight / 4)
-    context.scale(1.3, 1.3)
+    context.scale(layout.scale, layout.scale)
 
-    // Build a stave
-    const keySignatureStaveSize = windowWidth / 8
-    const staveMarginTop = 75
-    const keySignatureStave = new Stave(0, staveMarginTop, keySignatureStaveSize)
-    keySignatureStave.addClef('treble').addTimeSignature('4/4')
-      .addKeySignature(musicKey.root.withOctave(undefined).toString())
-    keySignatureStave.setContext(context).draw()
+    withSignature(new Stave(0, STAVE_Y, keySignatureWidth)).setContext(context).draw()
 
-    // Additional stave per chord
-    chords?.forEach((c: Chord, i) => {
-      const staveWidth = keySignatureStaveSize * (i + 1)
-      const chordStave = new Stave(staveWidth, staveMarginTop, windowWidth / 8)
-      chordStave.setContext(context).draw()
+    chords.slice(0, layout.bars).forEach((chord, i) => {
+      const x = keySignatureWidth + i * layout.barWidth
+      const stave = new Stave(x, STAVE_Y, layout.barWidth)
+      stave.setContext(context).draw()
 
       const chordVoicing = chordVoicings[i - 1]
-      const staveNotes = (chordVoicing && chordVoicing.length > 0)
-        ? notesToStaveNote(chordVoicing, {fillStyle: 'green', chord: c})
-        : notesToStaveNote(placeOnOctave(4, notesInKey(c.notes(), musicKey)), {chord: c})
+      const staveNote = (chordVoicing && chordVoicing.length > 0)
+        ? notesToStaveNote(chordVoicing, {fillStyle: PLAYED_COLOR, chord})
+        : notesToStaveNote(placeOnOctave(4, notesInKey(chord.notes(), musicKey)), {chord})
 
       const voice = new Voice({numBeats: 4, beatValue: 4})
-      voice.addTickables([staveNotes])
-
-      new Formatter().joinVoices([voice]).format([voice], staveWidth)
-
-      voice.draw(context, chordStave)
+      voice.addTickables([staveNote])
+      // formatToStave leaves room for accidentals left of the notes, so they don't touch the bar line
+      new Formatter().joinVoices([voice]).formatToStave([voice], stave)
+      voice.draw(context, stave)
     })
-  }, [musicKey, chords, windowWidth, windowHeight, chordVoicings])
+  }, [musicKey, chords, chordVoicings, width])
 
-  return <div id={'vexflow-output'}/>
+  return <div ref={containerRef} className={styles.container}>
+    <div id={'vexflow-output'} ref={outputRef}/>
+  </div>
 }
