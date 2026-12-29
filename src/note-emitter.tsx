@@ -14,20 +14,14 @@ export class NoteEmitter {
   }
 
   keyDown(notes: Note[] | string[], velocity: number = 50) {
-    const events = noteToMidiEvent(MIDI.KEY_DOWN, notes)
-    events.forEach(e => {
-      const deferred = () => Promise.resolve(this._midiHook(e))
-      this._queuedActions.push(deferred)
-    })
+    notes.forEach((n: Note | string) => this._queuedActions.push(
+      () => Promise.resolve(this._midiHook(midiMessage(MIDI.KEY_DOWN, n, performance.now(), velocity)))))
     return this
   }
 
   keyUp(notes: Note[] | string[]) {
-    const events = noteToMidiEvent(MIDI.KEY_UP, notes)
-    events.forEach(e => {
-      const deferred = () => Promise.resolve(this._midiHook(e))
-      this._queuedActions.push(deferred)
-    })
+    notes.forEach((n: Note | string) => this._queuedActions.push(
+      () => Promise.resolve(this._midiHook(midiMessage(MIDI.KEY_UP, n, performance.now(), 0)))))
     return this
   }
 
@@ -50,24 +44,9 @@ export class NoteEmitter {
   }
 }
 
-const noteToMidiEvent = (flag: number, notes: Note[] | string[], velocity: number = 50): WebMidi.MIDIMessageEvent[] => {
-  const consolidateType = (n: Note | string): Note => {
-    if (typeof n === 'string') return Note.of(n)
-    return n
-  }
-  return notes.map(consolidateType)
-    .map(standardizeNote)
-    .map(findNoteOnKeyboard)
-    .map((i) => MIDI_KEYBOARD_OFFSET + i)
-    .map((i) => {
-      const array = new Uint8Array(3)
-      array[0] = flag // Flag
-      array[1] = i    // Note
-      array[2] = velocity   // Velocity
-      return {
-        ...new Event('midi'),
-        receivedTime: new Date().getTime(),
-        data: array
-      } as WebMidi.MIDIMessageEvent
-    })
+/** A synthetic MIDI message as Web MIDI delivers it, with an explicit timestamp */
+export const midiMessage = (flag: number, note: Note | string, timeStamp: number, velocity: number = 50): WebMidi.MIDIMessageEvent => {
+  const n = typeof note === 'string' ? Note.of(note) : note
+  const data = new Uint8Array([flag, MIDI_KEYBOARD_OFFSET + findNoteOnKeyboard(standardizeNote(n)), velocity])
+  return {...new Event('midi'), timeStamp, data} as unknown as WebMidi.MIDIMessageEvent
 }

@@ -19,6 +19,7 @@ export type NoteEvent = {
 
   flag: "keydown" | "keyup",
 
+  /** When the key moved, in the performance.now() timebase: the MIDI message's own timestamp */
   time: number
 }
 
@@ -65,7 +66,7 @@ export default class MidiPiano {
       midiNote,
       velocity,
       flag: keyFlag,
-      time: new Date().getTime()
+      time: Number.isFinite(midiEvent.timeStamp) ? midiEvent.timeStamp : performance.now()
     }
 
     this._noteHistory.push(event)
