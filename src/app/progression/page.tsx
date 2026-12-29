@@ -10,6 +10,7 @@ import {defineExercise} from "@/lib/exercise/model";
 import {RunResult} from "@/lib/exercise/judge";
 import {CIRCLE_OF_FIFTHS, getKey, MusicKey} from "@/lib/music/Circle";
 import {usePersistentState} from "@/lib/react/usePersistentState";
+import {useSSRLayoutEffect} from "@/lib/react/hooks";
 
 const StyledRoot = styled('div')({
   display: 'flex',
@@ -33,7 +34,10 @@ export default function ProgressionPage() {
   const [setup, setSetup] = usePersistentState<Setup>('progression-setup', DEFAULT_SETUP)
   // A fixed key comes from the saved setup on every render, so it is right once storage
   // loads; only random mode keeps its own state
-  const [randomKey, setRandomKey] = useState<MusicKey>(() => pickKey(RANDOM))
+  // The first render must match the server's markup, so the random key is rolled after
+  // mount (before paint) rather than during render
+  const [randomKey, setRandomKey] = useState<MusicKey>(() => getKey('C'))
+  useSSRLayoutEffect(() => setRandomKey(pickKey(RANDOM)), [])
   const musicKey = KEY_ROOTS.includes(setup.keyRoot) ? getKey(setup.keyRoot) : randomKey
   const [runs, setRuns] = useState<RunResult[]>([])
   const [running, setRunning] = useState(false)

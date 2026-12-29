@@ -11,7 +11,8 @@
     "test": "jest --watch",
     "test:ci": "jest --ci",
     "perf": "node perf/latency.mjs",
-    "perf:progression": "node perf/progression.mjs"
+    "perf:progression": "node perf/progression.mjs",
+    "screens": "node perf/screens.mjs"
   },
   "engines": {
     "node": ">=20.9"

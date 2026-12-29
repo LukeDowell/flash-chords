@@ -99,6 +99,8 @@ const browser = await chromium.launch({channel: 'chrome', headless: !args.headed
 const context = await browser.newContext({viewport: {width: 1180, height: 820}})
 await context.addInitScript(installFakeMidi)
 const page = await context.newPage()
+const pageErrors = []
+page.on('pageerror', e => pageErrors.push(e.message.split('\n')[0]))
 if (THROTTLE > 1) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', {rate: THROTTLE})
 await page.goto(URL, {waitUntil: 'networkidle'})
 await page.mouse.click(600, 600) // user gesture for the AudioContext
@@ -143,9 +145,10 @@ const checks = {
   'metronome clicks are 666.7ms apart within 1ms': beatSpacing.every(d => Math.abs(d - 60_000 / 90) <= 1),
   'cursor drift p95 within one frame (16.7ms)': pct(perf.frames.map(f => f.driftMs), .95) <= 16.7,
   'key press to graded paint p95 within 25ms': pct(perf.latencies, .95) <= 25,
+  'no page errors (hydration included)': pageErrors.length === 0,
 }
 const report = {
-  url: URL, cpuThrottle: THROTTLE, onBeat, late, checks,
+  url: URL, cpuThrottle: THROTTLE, onBeat, late, checks, pageErrors,
   clicks: perf.clicks.length,
   clickSpacingMs: {min: Math.min(...beatSpacing).toFixed(2), max: Math.max(...beatSpacing).toFixed(2), first: beatSpacing.slice(0, 5).map(d => +d.toFixed(2))},
   cursorDriftMs: {p50: pct(perf.frames.map(f => f.driftMs), .5), p95: pct(perf.frames.map(f => f.driftMs), .95)},
