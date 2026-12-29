@@ -13,6 +13,9 @@ import {resetMidiAccessCache} from '@/lib/midi/midi-access';
 // navigator.requestMIDIAccess per test, so the cache must not leak between them
 beforeEach(() => resetMidiAccessCache())
 
+// Saved settings must not leak between tests either
+beforeEach(() => localStorage.clear())
+
 
 // Allows us to ignore audio content in our tests while still using jsdom
 declare var window: {

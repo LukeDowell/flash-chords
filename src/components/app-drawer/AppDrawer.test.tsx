@@ -3,6 +3,7 @@ import {fireEvent, render, screen, waitFor} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import AppDrawer from './AppDrawer';
 import MIDIInput = WebMidi.MIDIInput;
+import {STORAGE_PREFIX} from "@/lib/react/usePersistentState";
 
 describe('the app drawer', () => {
   beforeEach(() => {
@@ -10,6 +11,27 @@ describe('the app drawer', () => {
       return new Promise(() => {
       });
     })
+  })
+
+  it('should remember the chosen instrument across reloads', async () => {
+    const user = userEvent.setup()
+    const first = render(<AppDrawer/>)
+    await user.click(screen.getByTestId('MenuIcon'))
+    fireEvent.mouseDown(screen.getByRole('combobox', {name: /MIDI Instrument/}))
+    fireEvent.click(await screen.findByRole('option', {name: 'marimba'}))
+    first.unmount()
+
+    render(<AppDrawer/>)
+    await user.click(screen.getByTestId('MenuIcon'))
+    expect(screen.getByRole('combobox', {name: /MIDI Instrument/}).textContent).toContain('marimba')
+  })
+
+  it('should ignore a stored instrument that no longer exists', async () => {
+    localStorage.setItem(`${STORAGE_PREFIX}instrument`, JSON.stringify('theremin_9000'))
+    const user = userEvent.setup()
+    render(<AppDrawer/>)
+    await user.click(screen.getByTestId('MenuIcon'))
+    expect(screen.getByRole('combobox', {name: /MIDI Instrument/}).textContent).toContain('electric_grand_piano')
   })
 
   it('should render', () => {

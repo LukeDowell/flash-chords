@@ -11,12 +11,15 @@ import {
   SelectChangeEvent
 } from "@mui/material";
 import {getMidiAccess} from "@/lib/midi/midi-access";
+import {loadStored, saveStored} from "@/lib/react/usePersistentState";
 import MIDIConnectionEvent = WebMidi.MIDIConnectionEvent;
 import MIDIInput = WebMidi.MIDIInput;
 
 interface Props {
   onInputSelected?: (id: string, input: MIDIInput) => any
 }
+
+const LAST_INPUT_KEY = 'midi-input'
 
 const MIDI_UNAVAILABLE_MESSAGE = 'Unable to access MIDI devices. Web MIDI requires a Chromium browser such as Chrome or Edge.'
 
@@ -28,7 +31,7 @@ export const MidiInputSelector = ({onInputSelected}: Props) => {
   // a joined string of ids is stable across renders with the same devices
   const inputIds = inputs.map(i => i.id).sort().join(',')
 
-  const handleInputSelected = (selectedName: string, availableInputs: MIDIInput[] = inputs) => {
+  const handleInputSelected = (selectedName: string, availableInputs: MIDIInput[] = inputs, remember = true) => {
     let inputProbably = Array.from(availableInputs).find((input) => input.name === selectedName)
     if (inputProbably === undefined) {
       inputProbably = Array.from(availableInputs).find((input) => input.id === selectedName)
@@ -39,6 +42,7 @@ export const MidiInputSelector = ({onInputSelected}: Props) => {
     }
     setSelectedInput(selectedName)
     setErrorMessage('')
+    if (remember) saveStored(LAST_INPUT_KEY, selectedName)
     onInputSelected?.call(onInputSelected, selectedName, inputProbably)
   }
 
@@ -67,9 +71,14 @@ export const MidiInputSelector = ({onInputSelected}: Props) => {
       setInputs(tempInputs)
       setErrorMessage('')
       if (selectedInput === '' && tempInputs.length > 0) {
+        // Reconnect to the keyboard used last time; otherwise take the first one
+        // without remembering it, so an unplugged favourite is still preferred later
+        const lastUsed = loadStored(LAST_INPUT_KEY, '')
+        const preferred = tempInputs.find(i => lastUsed !== '' && (i.name === lastUsed || i.id === lastUsed))
+        const input = preferred ?? tempInputs[0]
         // Pass tempInputs rather than relying on the inputs state, which is
         // still the pre-refresh (possibly empty) list in this render's closure
-        handleInputSelected(tempInputs[0].name || tempInputs[0].id, tempInputs)
+        handleInputSelected(input.name || input.id, tempInputs, false)
       }
     }).catch(() => setErrorMessage(MIDI_UNAVAILABLE_MESSAGE))
   }, [inputIds, selectedInput])
@@ -77,6 +86,7 @@ export const MidiInputSelector = ({onInputSelected}: Props) => {
   return <FormControl error={errorMessage !== ''}>
     <InputLabel id="midi-input-label">MIDI Input</InputLabel>
     <Select
+      labelId="midi-input-label"
       defaultValue={""}
       value={selectedInput}
       onChange={(e: SelectChangeEvent) => handleInputSelected(e.target.value)}

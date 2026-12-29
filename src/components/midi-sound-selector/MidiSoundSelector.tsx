@@ -1,25 +1,25 @@
 'use client'
 
-import React, {useState} from 'react';
+import React from 'react';
 import {FormControl, InputLabel, MenuItem, OutlinedInput, Select, SelectChangeEvent} from "@mui/material";
 
+export const DEFAULT_SAMPLE = 'electric_grand_piano'
+
 export interface Props {
+  value?: string
   onSampleSelected: (sample: string) => any;
 }
 
-export const MidiSoundSelector = ({onSampleSelected}: Props) => {
-  const [instrumentSample, setInstrumentSample] = useState<string>('electric_grand_piano')
+// Controlled by AppDrawer, which owns (and persists) the chosen sample
+export const MidiSoundSelector = ({value = DEFAULT_SAMPLE, onSampleSelected}: Props) => {
 
   return <FormControl>
     <InputLabel id="midi-sound-label">MIDI Instrument</InputLabel>
     <Select
+      labelId="midi-sound-label"
       defaultValue={"None"}
-      value={instrumentSample}
-      onChange={(e: SelectChangeEvent) => {
-        const sample = e.target.value
-        setInstrumentSample(sample)
-        onSampleSelected(sample)
-      }}
+      value={value}
+      onChange={(e: SelectChangeEvent) => onSampleSelected(e.target.value)}
       input={<OutlinedInput label="MIDI Instrument"/>}
     >
       {
@@ -33,7 +33,7 @@ export const MidiSoundSelector = ({onSampleSelected}: Props) => {
   </FormControl>
 }
 
-const SAMPLES = [
+export const SAMPLES = [
   "accordion",
   "acoustic_bass",
   "acoustic_grand_piano",

@@ -23,6 +23,7 @@ import {Chord} from "@/lib/music/Chord";
 import {styled} from "@mui/system";
 import {NoteEvent} from "@/lib/music/MidiPiano";
 import {InstrumentContext, MidiInputContext, MidiPianoContext} from "@/lib/react/contexts";
+import {usePersistentState} from "@/lib/react/usePersistentState";
 
 export interface Props {
   initialChord?: Chord,
@@ -120,7 +121,7 @@ const ChordSymbolPrompt = styled('div')`
 export default function PracticePage({
                                        initialChord = new Chord('Db', 'Major'),
                                        initialKey = getKey('Db', 'Major'),
-                                       initialSettings = DEFAULT_PRACTICE_SETTINGS
+                                       initialSettings = {}
                                      }: Props) {
   const piano = useContext(MidiPianoContext)
   const midiInput = useContext(MidiInputContext)
@@ -132,7 +133,9 @@ export default function PracticePage({
   const [shouldDisplaySuccess, setShouldDisplaySuccess] = useState(false)
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const [timerProgress, setTimerProgress] = useState(100)
-  const [settings, setSettings] = useState({...DEFAULT_PRACTICE_SETTINGS, ...initialSettings})
+  // initialSettings seeds first use; what the player saved last time wins after that
+  const [defaultSettings] = useState<Settings>(() => ({...DEFAULT_PRACTICE_SETTINGS, ...initialSettings}))
+  const [settings, setSettings] = usePersistentState<Settings>('practice-settings', defaultSettings)
   const [voicingResults, setVoicingResults] = useState<VoicingResult[]>([])
   const [activeNotes, setActiveNotes] = useState<Note[]>([])
 
