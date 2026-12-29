@@ -73,4 +73,17 @@ describe('the app drawer', () => {
     await waitFor(() => expect(secondInput.addEventListener).toHaveBeenCalled())
     expect(firstInput.removeEventListener).toHaveBeenCalled()
   })
+
+  it('should keep the screen awake once a keyboard is connected', async () => {
+    const request = jest.fn().mockResolvedValue({release: jest.fn().mockResolvedValue(undefined)})
+    Object.defineProperty(navigator, 'wakeLock', {value: {request}, configurable: true})
+    global.navigator.requestMIDIAccess = jest.fn().mockImplementation(() => Promise.resolve({
+      addEventListener: jest.fn(),
+      inputs: new Map<string, MIDIInput>([["id-1", {name: 'piano', addEventListener: jest.fn()} as unknown as MIDIInput]])
+    }))
+
+    render(<AppDrawer/>)
+
+    await waitFor(() => expect(request).toHaveBeenCalledWith('screen'))
+  })
 })

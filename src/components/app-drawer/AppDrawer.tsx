@@ -9,6 +9,7 @@ import {usePersistentState} from "@/lib/react/usePersistentState";
 import React, {useState} from "react";
 import MidiPiano from "@/lib/music/MidiPiano";
 import {useAudio} from "@/lib/react/hooks";
+import {useKeepAwake} from "@/lib/react/useKeepAwake";
 import {InstrumentContext, MidiInputContext, MidiPianoContext, WebAudioContext} from "@/lib/react/contexts";
 import {Button} from "@/components/ui/Button";
 import {Drawer} from "@/components/ui/Drawer";
@@ -36,6 +37,8 @@ export default function AppDrawer({children}: Props) {
   // A sample name saved by an older version may no longer exist
   const sample = SAMPLES.includes(storedSample) ? storedSample : DEFAULT_SAMPLE
   const audioContext = useAudio()
+  // A connected keyboard means someone is at the piano, hands off the screen
+  useKeepAwake(midiContext !== undefined)
 
   function handleInputSelected(id: string, input: MIDIInput) {
     midiPiano.destroy()
