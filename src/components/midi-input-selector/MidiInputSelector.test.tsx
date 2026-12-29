@@ -43,6 +43,7 @@ describe('midi input selector', () => {
 
     await waitFor(() => expect(screen.getByText(/unable to access midi/i)).toBeInTheDocument())
     expect(screen.getByText(/chrome/i)).toBeInTheDocument()
+    expect(screen.getByRole('combobox')).toHaveDisplayValue('MIDI unavailable')
   })
 
   it('should re-select an input after a device reconnects without showing an error', async () => {

@@ -87,7 +87,10 @@ export const MidiInputSelector = ({onInputSelected}: Props) => {
   // With nothing plugged in, a disabled placeholder says so instead of an empty picker
   const options = inputs.length > 0
     ? inputs.map(input => ({value: input.name || input.id, label: input.name || input.id}))
-    : [{value: '', label: accessGranted ? 'No MIDI keyboard found' : 'Waiting for MIDI permission…'}]
+    : [{
+      value: '',
+      label: errorMessage !== '' ? 'MIDI unavailable' : accessGranted ? 'No MIDI keyboard found' : 'Waiting for MIDI permission…'
+    }]
   const noKeyboard = accessGranted && inputs.length === 0 && errorMessage === ''
 
   return <div className={styles.field}>
