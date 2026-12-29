@@ -40,6 +40,18 @@ Next.js App Router (`src/app/`) with MUI + Emotion. Routes: `/` (chord practice)
 5. **No backend, by choice.** The original Spring backend was deleted; the app is a static export (also required for the Capacitor iOS build). Don't introduce server-side state without a roadmap-level reason.
 6. **Real pianos are quirky.** Some keyboards never send `NOTE_OFF` — they send `NOTE_ON` with velocity 0. Handle both in anything touching raw MIDI bytes.
 
+## Design principles (from the author)
+
+Players should be focused on improving their piano playing, not on the UI. The audience is artists, who notice small details in how the staff and notes look.
+
+1. **The music is the interface.** The chord symbol and staff are the largest, highest-contrast elements. Controls are small and quiet, and recede during a run.
+2. **Few controls, good defaults.** Settings sit one tap away, never on the main surface. No decoration: no drop shadows, ripples, gradients or uppercase buttons.
+3. **Notation drawn with an engraver's care.** Consistent staff line weights and spacing; chord symbols set like a lead sheet. Feedback colors are tinted to sit well with printed music, and color is never the only signal (pair it with shape, fill or text) because many players are red-green colorblind.
+4. **Calm feedback, readable from the bench.** Color and a little motion, nothing flashy, legible at playing distance.
+5. **iPad first.** Touch targets at least 44px, hover styles only inside `@media (hover: hover)`, and respect safe-area insets.
+
+Ask the author about looks with screenshots (`npm run screens`) rather than descriptions.
+
 ## Conventions
 
 - Interactive components and everything under `src/app/` use `'use client'`.
