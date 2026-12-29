@@ -19,7 +19,6 @@
   },
   "dependencies": {
     "@capacitor-community/keep-awake": "^8.0.1",
-    "@capacitor/cli": "^8.5.2",
     "@capacitor/core": "^8.5.2",
     "@capacitor/ios": "^8.5.2",
     "@eugabrielsilva/capacitor-midi-device": "^8.0.1",
@@ -33,6 +32,7 @@
     "whatwg-fetch": "^3.6.20"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
