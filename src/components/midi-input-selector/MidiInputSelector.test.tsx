@@ -125,4 +125,24 @@ describe('midi input selector', () => {
     await waitFor(() => expect(screen.getByRole('combobox')).toHaveValue('MidiKeys'))
     expect(onInputSelected).toHaveBeenCalledWith('MidiKeys', expect.objectContaining({id: 'id-1'}))
   })
+
+  it('should say it is waiting while the browser asks for MIDI permission', async () => {
+    global.navigator.requestMIDIAccess = jest.fn().mockImplementation(() => new Promise(() => {
+    }))
+    render(<MidiInputSelector/>)
+
+    expect(screen.getByRole('combobox')).toHaveDisplayValue('Waiting for MIDI permission…')
+    expect(screen.queryByText(/restart/i)).not.toBeInTheDocument()
+  })
+
+  it('should explain how to pick up a keyboard when none is found', async () => {
+    global.navigator.requestMIDIAccess = jest.fn().mockImplementation(() => Promise.resolve({
+      addEventListener: jest.fn(),
+      inputs: new Map<string, MIDIInput>()
+    }))
+    render(<MidiInputSelector/>)
+
+    await waitFor(() => expect(screen.getByRole('combobox')).toHaveDisplayValue('No MIDI keyboard found'))
+    expect(screen.getByText(/Firefox/)).toHaveTextContent(/restart/i)
+  })
 })

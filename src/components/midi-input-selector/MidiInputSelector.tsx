@@ -23,6 +23,9 @@ export const MidiInputSelector = ({onInputSelected}: Props) => {
   // Bumped on every device change so the inputs are re-read even when clearing the
   // list changes nothing, as when the page loaded with no keyboard connected
   const [deviceChanges, setDeviceChanges] = useState(0)
+  // The browser may hold the access request open while it asks for permission; until
+  // then "no keyboard found" would be misleading
+  const [accessGranted, setAccessGranted] = useState(false)
   // MIDIInputs are complex objects, and the useEffect equality check gets messed up;
   // a joined string of ids is stable across renders with the same devices
   const inputIds = inputs.map(i => i.id).sort().join(',')
@@ -65,6 +68,7 @@ export const MidiInputSelector = ({onInputSelected}: Props) => {
         tempInputs.push(input)
       }
 
+      setAccessGranted(true)
       setInputs(tempInputs)
       setErrorMessage('')
       if (selectedInput === '' && tempInputs.length > 0) {
@@ -83,11 +87,16 @@ export const MidiInputSelector = ({onInputSelected}: Props) => {
   // With nothing plugged in, a disabled placeholder says so instead of an empty picker
   const options = inputs.length > 0
     ? inputs.map(input => ({value: input.name || input.id, label: input.name || input.id}))
-    : [{value: '', label: 'No MIDI keyboard found'}]
+    : [{value: '', label: accessGranted ? 'No MIDI keyboard found' : 'Waiting for MIDI permission…'}]
+  const noKeyboard = accessGranted && inputs.length === 0 && errorMessage === ''
 
   return <div className={styles.field}>
     <Select label="MIDI Input" value={selectedInput} options={options} disabled={inputs.length === 0}
             onChange={value => handleInputSelected(value)}/>
     {errorMessage !== '' && <p role="alert" className={styles.error}>{errorMessage}</p>}
+    {noKeyboard && <p className={styles.hint}>
+      Connected a keyboard just now? Chrome picks it up right away, but Firefox only sees keyboards that were
+      connected before it started, so restart Firefox.
+    </p>}
   </div>
 }
