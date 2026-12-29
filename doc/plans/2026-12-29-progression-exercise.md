@@ -963,6 +963,10 @@ export default function ProgressionExercise({definition, musicKey, onRunEnd, onR
     judgeRef.current = createJudge(definition, t0)
     setResults(pendingResults(definition))
     if (clicker && audioContext) {
+      // Read both clocks once: the audio clock ticks in ~2.7ms steps, and re-reading it per
+      // click let a tick during the first start() shift every later click against the first
+      const audioBase = audioContext.currentTime
+      const perfBase = performance.now()
       _.range(0, totalBeats(definition)).forEach(beat => {
         const clickMs = t0 + beat * beatMs(definition)
         const accent = beat % definition.beatsPerBar === 0
@@ -970,7 +974,7 @@ export default function ProgressionExercise({definition, musicKey, onRunEnd, onR
           note: accent ? 'C6' : 'G5',
           velocity: accent ? 120 : 70,
           duration: 0.1,
-          time: audioContext.currentTime + (clickMs - performance.now()) / 1000,
+          time: audioBase + (clickMs - perfBase) / 1000,
         })
       })
     }
@@ -1024,7 +1028,7 @@ export default function ProgressionExercise({definition, musicKey, onRunEnd, onR
                 data-state={running ? 'running' : 'idle'}
                 data-run-start={runStartMs ?? ''}
                 data-expected={JSON.stringify(expectedTimes)}
-                spacing={2} alignItems="center" sx={{width: '100%'}}>
+                spacing={2} sx={{width: '100%', alignItems: 'center'}}>
     {!midiInput && <Alert severity="info">
       Connect a MIDI keyboard, then pick it under &quot;MIDI Input&quot; in the menu (top left) to start playing
     </Alert>}
@@ -1079,7 +1083,10 @@ const pickKey = (keyRoot: string): MusicKey =>
 
 export default function ProgressionPage() {
   const [setup, setSetup] = usePersistentState<Setup>('progression-setup', DEFAULT_SETUP)
-  const [musicKey, setMusicKey] = useState<MusicKey>(() => pickKey(setup.keyRoot))
+  // A fixed key comes from the saved setup on every render, so it is right once storage
+  // loads; only random mode keeps its own state
+  const [randomKey, setRandomKey] = useState<MusicKey>(() => pickKey(RANDOM))
+  const musicKey = KEY_ROOTS.includes(setup.keyRoot) ? getKey(setup.keyRoot) : randomKey
   const [runs, setRuns] = useState<RunResult[]>([])
   const [running, setRunning] = useState(false)
 
@@ -1094,18 +1101,17 @@ export default function ProgressionPage() {
     const next = {...setup, ...changes}
     setSetup(next)
     setRuns([])
-    if (changes.keyRoot !== undefined) setMusicKey(pickKey(next.keyRoot))
   }
 
   const onRunEnd = useCallback((result: RunResult) => {
     setRuns(prev => [...prev, result])
-    if (setup.keyRoot === RANDOM) setMusicKey(pickKey(RANDOM))
+    if (!KEY_ROOTS.includes(setup.keyRoot)) setRandomKey(pickKey(RANDOM))
   }, [setup.keyRoot])
 
   const last = runs[runs.length - 1]
 
   return <StyledRoot>
-    <Stack direction="row" spacing={2} alignItems="center" sx={{marginBottom: 2}}>
+    <Stack direction="row" spacing={2} sx={{marginBottom: 2, alignItems: 'center'}}>
       <FormControl disabled={running}>
         <InputLabel id="progression-label">Progression</InputLabel>
         <Select labelId="progression-label" label="Progression" value={progressionById(setup.progressionId).id}
@@ -1185,8 +1191,10 @@ function installFakeMidi() {
   const perf = window.__perf = {clicks: [], loaf: [], frames: [], latencies: []}
   for (const proto of [AudioScheduledSourceNode.prototype, AudioBufferSourceNode.prototype]) {
     const orig = proto.start
+    // Record the audio-clock time each sound is scheduled for; converting back to
+    // performance.now() here would add the audio clock's ~2.7ms tick as jitter
     proto.start = function (when = 0, ...rest) {
-      perf.clicks.push(performance.now() + (when - this.context.currentTime) * 1000)
+      perf.clicks.push(when * 1000)
       return orig.call(this, when, ...rest)
     }
   }
@@ -1560,7 +1568,7 @@ Keep the chords and key of the finished run, because a random key changes as soo
 ```tsx
   const onRunEnd = useCallback((result: RunResult) => {
     setRuns(prev => [...prev, {result, chords: definition.chords, key: musicKey}])
-    if (setup.keyRoot === RANDOM) setMusicKey(pickKey(RANDOM))
+    if (!KEY_ROOTS.includes(setup.keyRoot)) setRandomKey(pickKey(RANDOM))
   }, [definition.chords, musicKey, setup.keyRoot])
 ```
 
