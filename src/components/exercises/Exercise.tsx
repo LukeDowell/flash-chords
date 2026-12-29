@@ -1,4 +1,3 @@
-import {styled} from "@mui/system";
 import React, {useContext, useEffect, useState} from "react";
 import {useWindowSize} from "@/lib/react/hooks";
 import {MidiInputContext} from "@/lib/react/contexts";
@@ -7,10 +6,7 @@ import _ from "lodash";
 import {Note} from "@/lib/music/Note";
 import {MusicKey} from "@/lib/music/Circle";
 import {renderVex} from "@/lib/vexRenderer";
-
-const VexflowOutput = styled('div')`
-    overflow: hidden;
-`
+import styles from "./Exercise.module.css";
 
 interface Props {
   // The key this exercise will be in
@@ -48,7 +44,7 @@ export default function Exercise(props: Props) {
     renderVex('exercise-vexflow-output', renderConfig)
   }, [windowWidth, props]);
 
-  return <VexflowOutput>
+  return <div className={styles.output}>
     <div id={'exercise-vexflow-output'}/>
-  </VexflowOutput>
+  </div>
 }

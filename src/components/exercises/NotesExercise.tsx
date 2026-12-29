@@ -2,7 +2,7 @@
 
 import React, {useContext, useEffect, useState} from 'react'
 import {useInstrument, useInterval, useVexflowContext} from "@/lib/react/hooks";
-import {css, keyframes, styled} from "@mui/system";
+import styles from "./NotesExercise.module.css";
 import {Beam, ChordSymbol, ModifierContext, Stave, StaveNote, TickContext} from "vexflow";
 import {Note} from "@/lib/music/Note";
 import {MidiPianoContext} from "@/lib/react/contexts";
@@ -39,25 +39,6 @@ const durationToFraction = (duration: string) => {
   else if (duration.includes('h')) return 0.5
   else return 1
 }
-
-const beatAnimation = keyframes`
-    from {
-        transform: scale(1, 1);
-    }
-
-    to {
-        transform: scale(1, .8);
-    }
-`
-
-const VexflowOutput = styled('div')`
-    overflow: hidden;
-    ${beatAnimation};
-
-    #vf-beat-indicator {
-        transform-origin: center center;
-    }
-`
 
 export default function NotesExercise({inputMeasures, onEnd, options}: Props) {
   const [context, [contextWidth, contextHeight]] = useVexflowContext('notes-exercise-vexflow-output')
@@ -209,8 +190,8 @@ export default function NotesExercise({inputMeasures, onEnd, options}: Props) {
 
     measures.forEach((notes, measureIndex) => _.range(0, 4).forEach(beatIndex => {
       setTimeout(() => {
-        staveGroup.style.transition = css`transform ${BEAT_DELAY_MS}ms linear`.styles
-        staveGroup.style.transform = css`translate(-${getX(measureIndex, beatIndex, 'q')}px, 0)`.styles
+        staveGroup.style.transition = `transform ${BEAT_DELAY_MS}ms linear`
+        staveGroup.style.transform = `translate(-${getX(measureIndex, beatIndex, 'q')}px, 0)`
       }, (BEAT_DELAY_MS * 4 * measureIndex) + (BEAT_DELAY_MS * beatIndex))
     }))
 
@@ -223,12 +204,15 @@ export default function NotesExercise({inputMeasures, onEnd, options}: Props) {
     setTimeout(onExerciseEnd, BEAT_DELAY_MS + (BEAT_DELAY_MS * 4 * measures.length))
 
     const beatIndicator = document.getElementById('vf-beat-indicator')
-    if (beatIndicator) beatIndicator.style.animation = css`${beatAnimation} ${BEAT_DELAY_MS / 2}ms alternate infinite`.styles
+    if (beatIndicator) {
+      beatIndicator.style.setProperty('--beat-half', `${BEAT_DELAY_MS / 2}ms`)
+      beatIndicator.classList.add(styles.beating)
+    }
   }
 
-  return <VexflowOutput onClick={start}>
+  return <div className={styles.output} onClick={start}>
     <div id={'notes-exercise-vexflow-output'}/>
-  </VexflowOutput>
+  </div>
 }
 
 const getCurrentTranslationValue = (staveGroup: SVGElement): number => {

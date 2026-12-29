@@ -1,36 +1,16 @@
 'use client'
 
 import React, {useState} from 'react'
-import {styled} from "@mui/material/styles";
 import _ from "lodash";
 import NotesExercise, {ExerciseResult} from "@/components/exercises/NotesExercise";
 import {MAJOR_SCALE, SCALES_FOR_ALL_NOTES} from "@/lib/music/Scale";
 import {findNoteOnKeyboard, KEYBOARD, Note, placeOnOctave} from "@/lib/music/Note";
 import {notesToStaveNote} from "@/lib/vexMusic";
 import {StaveNote} from "vexflow";
-import {Autocomplete, TextField} from "@mui/material";
+import {ScalePicker} from "@/components/scale-picker/ScalePicker";
+import pageStyles from "@/styles/page.module.css";
 
 
-const StyledRoot = styled('div')`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100vw;
-
-  .scale-settings {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-around;
-    margin-bottom: 2rem;
-    margin-top: 1.15rem;
-  }
-
-  .scale-autocomplete {
-    width: 40vw;
-    min-width: 200px;
-  }
-`
 
 const NUM_NOTES_EQUAL_DURATION: Record<number, string> = {
   1: 'w',
@@ -82,23 +62,11 @@ export default function ScalePage() {
     setRootNote(noteAndScale.note)
   }
 
-  return <StyledRoot>
-    <div className={'scale-settings'}>
-      <Autocomplete
-        id={'scale-autocomplete'}
-        className={'scale-autocomplete'}
-        options={SCALES_FOR_ALL_NOTES}
-        getOptionLabel={(o) => `${o.note.toString()} ${o.scale.name}`}
-        renderInput={(params) => <TextField {...params} label={"Scale"}/>}
-        value={SCALES_FOR_ALL_NOTES.find(ns => _.isEqual(rootNote, ns.note) && _.isEqual(scale, ns.scale))!}
-        onChange={(e, value) => {
-          if (value) {
-            setScale(value.scale)
-            setRootNote(value.note)
-          }
-        }}
-      />
-    </div>
+  return <main className={pageStyles.page}>
+    <ScalePicker rootNote={rootNote} scale={scale} onChange={(note, newScale) => {
+      setScale(newScale)
+      setRootNote(note)
+    }}/>
     <NotesExercise key={`${rootNote}-${scale.name}`} inputMeasures={measures} options={{bpm}} onEnd={reset}/>
-  </StyledRoot>
+  </main>
 }

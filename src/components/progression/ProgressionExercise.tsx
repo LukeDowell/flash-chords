@@ -1,7 +1,9 @@
 'use client'
 
 import React, {useCallback, useContext, useEffect, useMemo, useRef, useState} from "react"
-import {Alert, Button, Stack} from "@mui/material"
+import {Alert} from "@/components/ui/Alert"
+import {Button} from "@/components/ui/Button"
+import styles from "./ProgressionExercise.module.css"
 import _ from "lodash"
 import {MusicKey} from "@/lib/music/Circle"
 import {NoteEvent} from "@/lib/music/MidiPiano"
@@ -127,17 +129,17 @@ export default function ProgressionExercise({definition, musicKey, onRunEnd, onR
   }, [abort, runStartMs])
 
   const running = runStartMs !== undefined
-  return <Stack data-testid="progression-exercise"
+  return <div data-testid="progression-exercise"
                 data-state={running ? 'running' : 'idle'}
                 data-run-start={runStartMs ?? ''}
                 data-expected={JSON.stringify(expectedTimes)}
-                spacing={2} sx={{width: '100%', alignItems: 'center'}}>
-    {!midiInput && <Alert severity="info">
+                className={styles.root}>
+    {!midiInput && <Alert>
       Connect a MIDI keyboard, then pick it under &quot;MIDI Input&quot; in the menu (top left) to start playing
     </Alert>}
     <ProgressionStaff definition={definition} musicKey={musicKey} runStartMs={runStartMs} results={results}/>
-    <Button variant="contained" size="large" disabled={!midiInput || running} onClick={start}>
+    <Button variant="filled" className={styles.start} disabled={!midiInput || running} onClick={start}>
       {running ? 'Playing…' : 'Start'}
     </Button>
-  </Stack>
+  </div>
 }

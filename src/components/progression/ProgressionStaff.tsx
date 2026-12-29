@@ -1,7 +1,7 @@
 'use client'
 
 import React, {useEffect, useRef} from "react"
-import {styled} from "@mui/system"
+import styles from "./ProgressionStaff.module.css"
 import {ChordSymbol, ModifierContext, Renderer, Stave, StaveNote, TickContext} from "vexflow"
 import {MusicKey, notesInKey} from "@/lib/music/Circle"
 import {placeOnOctave} from "@/lib/music/Note"
@@ -15,31 +15,12 @@ export const BEAT_WIDTH = 60
 export const CURSOR_X = 200
 const KEY_STAVE_WIDTH = 140
 const NOTE_PAD = 20
+/** Keep in sync with .root height in ProgressionStaff.module.css */
 const HEIGHT = 200
 const STAVE_Y = 40
 
 /** x of a beat counted from the run start (count-in included), within the scrolling content */
 const beatX = (beat: number) => KEY_STAVE_WIDTH + NOTE_PAD + beat * BEAT_WIDTH
-
-const Root = styled('div')`
-  position: relative;
-  width: 100%;
-  height: ${HEIGHT}px;
-  overflow: hidden;
-
-  .cursor {
-    position: absolute;
-    left: ${CURSOR_X - 2}px;
-    top: 0;
-    width: 4px;
-    height: 100%;
-    background: rgba(75, 150, 150, 0.6);
-  }
-
-  [data-grade="good"] * { fill: #2e7d32; stroke: #2e7d32; }
-  [data-grade="early"] *, [data-grade="late"] * { fill: #ed6c02; stroke: #ed6c02; }
-  [data-grade="missed"] * { fill: #d32f2f; stroke: #d32f2f; }
-`
 
 interface Props {
   definition: ExerciseDefinition
@@ -123,8 +104,9 @@ export function ProgressionStaff({definition, musicKey, runStartMs, results}: Pr
     })
   }, [results])
 
-  return <Root data-beat-width={BEAT_WIDTH} data-origin-x={startX}>
+  return <div className={styles.root} data-beat-width={BEAT_WIDTH} data-origin-x={startX}
+              style={{'--cursor-x': `${CURSOR_X}px`} as React.CSSProperties}>
     <div ref={outputRef}/>
-    <div className="cursor"/>
-  </Root>
+    <div className={styles.cursor}/>
+  </div>
 }

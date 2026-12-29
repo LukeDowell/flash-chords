@@ -1,0 +1,8 @@
+/* The centered column every practice page uses */
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding-top: calc(env(safe-area-inset-top) + 4.5rem);
+}

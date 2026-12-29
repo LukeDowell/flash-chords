@@ -1,0 +1,31 @@
+.root {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  overflow: hidden;
+}
+
+.cursor {
+  position: absolute;
+  left: calc(var(--cursor-x) - 2px);
+  top: 0;
+  width: 4px;
+  height: 100%;
+  background: rgba(75, 150, 150, 0.6);
+}
+
+/* Grades restyle the chord's existing SVG; the report card spells them out in words */
+.root [data-grade="good"] * {
+  fill: var(--good);
+  stroke: var(--good);
+}
+
+.root [data-grade="early"] *, .root [data-grade="late"] * {
+  fill: var(--warn);
+  stroke: var(--warn);
+}
+
+.root [data-grade="missed"] * {
+  fill: var(--bad);
+  stroke: var(--bad);
+}
