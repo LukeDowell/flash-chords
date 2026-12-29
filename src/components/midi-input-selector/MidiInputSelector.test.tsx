@@ -1,6 +1,7 @@
 import {MidiInputSelector} from "@/components/midi-input-selector/MidiInputSelector";
 import {act, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import MIDIInput = WebMidi.MIDIInput;
+import {STORAGE_PREFIX} from "@/lib/react/usePersistentState";
 
 
 describe('midi input selector', () => {
@@ -64,5 +65,45 @@ describe('midi input selector', () => {
 
     await waitFor(() => expect(onInputSelected).toHaveBeenCalledTimes(2))
     expect(screen.queryByText(/does not exist/i)).not.toBeInTheDocument()
+  })
+
+  const twoInputs = () => {
+    global.navigator.requestMIDIAccess = jest.fn().mockImplementation(() => Promise.resolve({
+      addEventListener: jest.fn(),
+      inputs: new Map<string, MIDIInput>([
+        ["id-1", {name: 'first-piano', id: 'id-1'} as MIDIInput],
+        ["id-2", {name: 'second-piano', id: 'id-2'} as MIDIInput]])
+    }))
+  }
+
+  it('should reconnect to the last used input when it is available', async () => {
+    localStorage.setItem(`${STORAGE_PREFIX}midi-input`, JSON.stringify('second-piano'))
+    twoInputs()
+    const onInputSelected = jest.fn()
+
+    render(<MidiInputSelector onInputSelected={onInputSelected}/>)
+
+    await waitFor(() => expect(onInputSelected).toHaveBeenCalledWith('second-piano', expect.objectContaining({id: 'id-2'})))
+    expect(onInputSelected).toHaveBeenCalledTimes(1)
+  })
+
+  it('should fall back to the first input when the last used one is unplugged', async () => {
+    localStorage.setItem(`${STORAGE_PREFIX}midi-input`, JSON.stringify('travel-keyboard'))
+    twoInputs()
+
+    render(<MidiInputSelector/>)
+
+    await waitFor(() => expect(screen.getByRole('combobox').textContent).toContain('first-piano'))
+  })
+
+  it('should remember an input the user picks', async () => {
+    twoInputs()
+    render(<MidiInputSelector/>)
+    await waitFor(() => expect(screen.getByRole('combobox').textContent).toContain('first-piano'))
+
+    fireEvent.mouseDown(screen.getByRole('combobox'))
+    fireEvent.click(await screen.findByRole('option', {name: 'second-piano'}))
+
+    await waitFor(() => expect(JSON.parse(localStorage.getItem(`${STORAGE_PREFIX}midi-input`)!!)).toBe('second-piano'))
   })
 })

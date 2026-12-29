@@ -5,7 +5,8 @@ import {Menu} from "@mui/icons-material";
 import LogoSvg from "@/components/images/Icon";
 import Link from "next/link";
 import {MidiInputSelector} from "@/components/midi-input-selector/MidiInputSelector";
-import {MidiSoundSelector} from "@/components/midi-sound-selector/MidiSoundSelector";
+import {DEFAULT_SAMPLE, MidiSoundSelector, SAMPLES} from "@/components/midi-sound-selector/MidiSoundSelector";
+import {usePersistentState} from "@/lib/react/usePersistentState";
 import React, {useState} from "react";
 import MidiPiano from "@/lib/music/MidiPiano";
 import {useAudio} from "@/lib/react/hooks";
@@ -51,7 +52,9 @@ export default function AppDrawer({children}: Props) {
   const [midiPiano, setMidiPiano] = useState<MidiPiano>(new MidiPiano())
   const [midiContext, setMidiContext] = useState<WebMidi.MIDIInput | undefined>(undefined)
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
-  const [sample, setSample] = useState('electric_grand_piano')
+  const [storedSample, setSample] = usePersistentState('instrument', DEFAULT_SAMPLE)
+  // A sample name saved by an older version may no longer exist
+  const sample = SAMPLES.includes(storedSample) ? storedSample : DEFAULT_SAMPLE
   const audioContext = useAudio()
 
   function handleInputSelected(id: string, input: MIDIInput) {
@@ -98,7 +101,7 @@ export default function AppDrawer({children}: Props) {
           <NavButton variant={'contained'}>Grand Staff</NavButton>
         </Link>
         <MidiInputSelector onInputSelected={handleInputSelected}/>
-        <MidiSoundSelector onSampleSelected={setSample}/>
+        <MidiSoundSelector value={sample} onSampleSelected={setSample}/>
       </Stack>
     </SwipeDrawer>
   </>

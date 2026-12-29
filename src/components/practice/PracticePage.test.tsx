@@ -15,6 +15,19 @@ import {MidiInputContext} from "@/lib/react/contexts";
 
 
 describe("the practice page", () => {
+  it('should remember practice settings across reloads', async () => {
+    const user = userEvent.setup()
+    const [, , first] = midiRender(<PracticePage/>)
+    await user.click(first.getByLabelText('open-settings'))
+    await user.click(first.getByLabelText('Timer Enabled'))
+    expect(first.getByLabelText('Timer Enabled')).toBeChecked()
+    first.unmount()
+
+    const [, , second] = midiRender(<PracticePage/>)
+    await user.click(second.getByLabelText('open-settings'))
+    expect(second.getByLabelText('Timer Enabled')).toBeChecked()
+  })
+
   it('should render', () => {
     midiRender(<PracticePage/>)
   })
