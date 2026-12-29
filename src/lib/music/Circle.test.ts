@@ -1,9 +1,14 @@
-import {circleKeys, diatonicChords, getKey, notesInKey, stepFrom} from "@/lib/music/Circle";
+import {CIRCLE_OF_FIFTHS, circleKeys, diatonicChords, getKey, notesInKey, stepFrom} from "@/lib/music/Circle";
 import {Note, toNote} from "@/lib/music/Note";
 import {MAJOR_SCALE} from "@/lib/music/Scale";
 import {Chord} from "@/lib/music/Chord";
 
 describe('the circle of fifths', () => {
+  it('should include all fifteen major keys, Cb through C#', () => {
+    expect(CIRCLE_OF_FIFTHS.map(k => k.root.toString())).toEqual(
+      ['Cb', 'Gb', 'Db', 'Ab', 'Eb', 'Bb', 'F', 'C', 'G', 'D', 'A', 'E', 'B', 'F#', 'C#'])
+  })
+
   it('should find notes that are n whole steps apart', () => {
     expect(stepFrom('A', 0)).toStrictEqual('A')
     expect(stepFrom('C', 7)).toStrictEqual('C')

@@ -67,7 +67,7 @@ export const circleKeys = (numAccidentals: number): MusicKey => {
   }
 }
 
-export const CIRCLE_OF_FIFTHS = _.chain(_.range(-7, 7))
+export const CIRCLE_OF_FIFTHS = _.chain(_.range(-7, 8))
   .map(circleKeys)
   .value()
 
