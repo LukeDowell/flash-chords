@@ -5,6 +5,7 @@ import {Select} from "@/components/ui/Select";
 import styles from "./MidiInputSelector.module.css";
 import {getMidiAccess} from "@/lib/midi/midi-access";
 import {loadStored, saveStored} from "@/lib/react/usePersistentState";
+import {IOS_BROWSER_MESSAGE, isIOSBrowser} from "@/lib/midi/platform";
 import MIDIConnectionEvent = WebMidi.MIDIConnectionEvent;
 import MIDIInput = WebMidi.MIDIInput;
 
@@ -14,7 +15,7 @@ interface Props {
 
 const LAST_INPUT_KEY = 'midi-input'
 
-const MIDI_UNAVAILABLE_MESSAGE = 'Unable to access MIDI devices. Web MIDI requires a Chromium browser such as Chrome or Edge.'
+const MIDI_UNAVAILABLE_MESSAGE = 'Unable to access MIDI devices. Chrome, Edge and Firefox support MIDI keyboards; Safari does not.'
 
 export const MidiInputSelector = ({onInputSelected}: Props) => {
   const [inputs, setInputs] = useState<MIDIInput[]>([])
@@ -57,7 +58,7 @@ export const MidiInputSelector = ({onInputSelected}: Props) => {
         },
         {signal: abortController.signal}
       )
-    }).catch(() => setErrorMessage(MIDI_UNAVAILABLE_MESSAGE))
+    }).catch(() => setErrorMessage(isIOSBrowser() ? IOS_BROWSER_MESSAGE : MIDI_UNAVAILABLE_MESSAGE))
     return () => abortController.abort('cleanup')
   }, [])
 
@@ -81,7 +82,7 @@ export const MidiInputSelector = ({onInputSelected}: Props) => {
         // still the pre-refresh (possibly empty) list in this render's closure
         handleInputSelected(input.name || input.id, tempInputs, false)
       }
-    }).catch(() => setErrorMessage(MIDI_UNAVAILABLE_MESSAGE))
+    }).catch(() => setErrorMessage(isIOSBrowser() ? IOS_BROWSER_MESSAGE : MIDI_UNAVAILABLE_MESSAGE))
   }, [inputIds, selectedInput, deviceChanges])
 
   // With nothing plugged in, a disabled placeholder says so instead of an empty picker

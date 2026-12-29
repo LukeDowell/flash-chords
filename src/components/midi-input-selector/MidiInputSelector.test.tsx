@@ -1,6 +1,9 @@
 import {MidiInputSelector} from "@/components/midi-input-selector/MidiInputSelector";
 import {act, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import {isIOSBrowser} from "@/lib/midi/platform";
+
+jest.mock('@/lib/midi/platform', () => ({...jest.requireActual('@/lib/midi/platform'), isIOSBrowser: jest.fn()}))
 import MIDIInput = WebMidi.MIDIInput;
 import {STORAGE_PREFIX} from "@/lib/react/usePersistentState";
 
@@ -145,5 +148,15 @@ describe('midi input selector', () => {
 
     await waitFor(() => expect(screen.getByRole('combobox')).toHaveDisplayValue('No MIDI keyboard found'))
     expect(screen.getByText(/Firefox/)).toHaveTextContent(/restart/i)
+  })
+
+  it('should not suggest another browser on an iPhone or iPad, where none can use MIDI', async () => {
+    (isIOSBrowser as jest.Mock).mockReturnValue(true)
+    global.navigator.requestMIDIAccess = jest.fn().mockRejectedValue(new TypeError('not a function'))
+
+    render(<MidiInputSelector/>)
+
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/iPhone and iPad browsers/))
+    expect(screen.getByRole('alert')).not.toHaveTextContent(/Chrome, Edge and Firefox support/)
   })
 })

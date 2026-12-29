@@ -1,7 +1,7 @@
 'use client'
 
 import React, {useCallback, useContext, useEffect, useMemo, useRef, useState} from "react"
-import {Alert} from "@/components/ui/Alert"
+import {ConnectKeyboardHint} from "@/components/connect-hint/ConnectKeyboardHint"
 import {Button} from "@/components/ui/Button"
 import styles from "./ProgressionExercise.module.css"
 import _ from "lodash"
@@ -134,9 +134,7 @@ export default function ProgressionExercise({definition, musicKey, onRunEnd, onR
                 data-run-start={runStartMs ?? ''}
                 data-expected={JSON.stringify(expectedTimes)}
                 className={styles.root}>
-    {!midiInput && <Alert>
-      Connect a MIDI keyboard, then pick it under &quot;MIDI Input&quot; in the menu (top left) to start playing
-    </Alert>}
+    {!midiInput && <ConnectKeyboardHint/>}
     <ProgressionStaff definition={definition} musicKey={musicKey} runStartMs={runStartMs} results={results}/>
     <Button variant="filled" className={styles.start} disabled={!midiInput || running} onClick={start}>
       {running ? 'Playing…' : 'Start'}

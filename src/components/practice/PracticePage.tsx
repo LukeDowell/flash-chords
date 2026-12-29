@@ -7,7 +7,7 @@ import {PracticeSettings} from "@/components/settings/PracticeSettings";
 import {Note} from "@/lib/music/Note";
 import _ from "lodash";
 import {VoicingHistory, VoicingResult} from "./VoicingHistory";
-import {Alert} from "@/components/ui/Alert";
+import {ConnectKeyboardHint} from "@/components/connect-hint/ConnectKeyboardHint";
 import {Button} from "@/components/ui/Button";
 import {Chip} from "@/components/ui/Chip";
 import {Drawer} from "@/components/ui/Drawer";
@@ -165,10 +165,7 @@ export default function PracticePage({
     <Drawer side="right" label="Practice settings" open={isSettingsOpen} onClose={() => setIsSettingsOpen(false)}>
       <PracticeSettings settings={settings} onSettingsUpdate={setSettings}/>
     </Drawer>
-    {!midiInput &&
-      <Alert>
-        Connect a MIDI keyboard, then pick it under &quot;MIDI Input&quot; in the menu (top left) to start playing
-      </Alert>}
+    {!midiInput && <ConnectKeyboardHint/>}
     <div className={styles.prompt}>
       <h2 className={styles.symbol} data-testid="chord-symbol">{currentChord.toString()}</h2>
       {shouldDisplaySuccess && <CheckIcon className={styles.success}/>}
