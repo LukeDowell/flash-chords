@@ -2,3 +2,10 @@
 .container {
   width: 100%;
 }
+
+/* Noteheads and accidentals are the direct text of each notehead group, and ledger lines
+   are paths on the note itself; the chord symbol sits deeper, so it stays visible */
+.container [data-hide-notes] > path,
+.container [data-hide-notes] > :global(.vf-notehead) > text {
+  visibility: hidden;
+}

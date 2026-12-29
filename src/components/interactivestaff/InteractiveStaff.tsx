@@ -24,6 +24,8 @@ interface Props {
   chords?: Chord[],
   /** What the player voiced for each earlier chord: chordVoicings[i] belongs to chords[i + 1] */
   chordVoicings?: Array<Note[]>
+  /** Draw only the current chord's symbol, for practicing from the symbol alone */
+  hideCurrentNotes?: boolean
 }
 
 /** Container width in CSS pixels, following resizes and iPad rotation */
@@ -51,7 +53,7 @@ function useContainerWidth(ref: RefObject<HTMLDivElement | null>) {
  * signature gets the width VexFlow measures for it, and only as many bars as fit are
  * drawn, dropping the oldest.
  */
-export function InteractiveStaff({musicKey = getKey('C', 'Major'), chords = [], chordVoicings = []}: Props) {
+export function InteractiveStaff({musicKey = getKey('C', 'Major'), chords = [], chordVoicings = [], hideCurrentNotes = false}: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const outputRef = useRef<HTMLDivElement>(null)
   const width = useContainerWidth(containerRef)
@@ -90,8 +92,10 @@ export function InteractiveStaff({musicKey = getKey('C', 'Major'), chords = [], 
       // formatToStave leaves room for accidentals left of the notes, so they don't touch the bar line
       new Formatter().joinVoices([voice]).formatToStave([voice], stave)
       voice.draw(context, stave)
+      // Drawn in full so the symbol keeps its place; the stylesheet hides the notes
+      if (i === 0 && hideCurrentNotes) staveNote.getSVGElement()?.setAttribute('data-hide-notes', '')
     })
-  }, [musicKey, chords, chordVoicings, width])
+  }, [musicKey, chords, chordVoicings, width, hideCurrentNotes])
 
   return <div ref={containerRef} className={styles.container}>
     <div id={'vexflow-output'} ref={outputRef}/>

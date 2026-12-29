@@ -205,4 +205,19 @@ describe('generating chords from settings', () => {
       expect(chord.rootNote.accidental).toBeUndefined()
     })
   })
+
+  it('should show only the chord symbol when chord notes are hidden', async () => {
+    const [, midiCallback, page] = midiRender(<PracticePage initialChord={new Chord('C', 'Major')} initialKey={getKey('C', 'Major')}
+                                                            initialSettings={{showChordNotes: false}}/>)
+
+    expect(page.getByTestId('chord-symbol')).toHaveTextContent('C')
+    expect(page.queryByTestId(/note-feedback-/)).not.toBeInTheDocument()
+    expect(page.container.querySelector('.vf-stavenote')).toHaveAttribute('data-hide-notes')
+
+    // Held notes would give the answer away too
+    await act(async () => {
+      await new NoteEmitter(midiCallback).keyDown(['C4', 'D4']).play()
+    })
+    expect(page.queryByTestId(/note-feedback-/)).not.toBeInTheDocument()
+  })
 })

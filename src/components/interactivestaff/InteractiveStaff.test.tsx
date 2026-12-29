@@ -48,4 +48,13 @@ describe('an interactive staff', () => {
     expect(drawn).toBeGreaterThan(0)
     expect(drawn).toBeLessThan(chords.length)
   })
+
+  it("should hide the current chord's notes but keep its symbol when asked", () => {
+    const {container} = render(<InteractiveStaff chords={[new Chord('C', 'Major'), new Chord('D', 'Minor')]} hideCurrentNotes/>)
+
+    const [current, previous] = Array.from(container.querySelectorAll('.vf-stavenote'))
+    expect(current).toHaveAttribute('data-hide-notes')
+    expect(previous).not.toHaveAttribute('data-hide-notes')
+    expect(current.querySelector('.vf-chordsymbol')).toHaveTextContent('C')
+  })
 })

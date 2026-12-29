@@ -5,6 +5,9 @@ export interface Settings {
   /** How long, in milliseconds, the player has to voice the chord */
   timerMilliseconds: number,
 
+  /** Show the chord's notes (chips and staff); off to practice voicing from the symbol alone */
+  showChordNotes: boolean,
+
   /** Whether chords with the following properties may be generated */
   triadsEnabled: boolean,
   seventhsEnabled: boolean,
@@ -21,6 +24,7 @@ export interface Settings {
 export const DEFAULT_PRACTICE_SETTINGS = {
   timerEnabled: false,
   timerMilliseconds: 10_000,
+  showChordNotes: true,
   triadsEnabled: true,
   seventhsEnabled: true,
   flatRootsEnabled: true,

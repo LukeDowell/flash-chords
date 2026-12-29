@@ -170,7 +170,8 @@ export default function PracticePage({
       <h2 className={styles.symbol} data-testid="chord-symbol">{currentChord.toString()}</h2>
       {shouldDisplaySuccess && <CheckIcon className={styles.success}/>}
     </div>
-    <div className={styles.chips}>
+    {/* Hidden entirely when practicing from the symbol: held notes would give the answer away */}
+    {settings.showChordNotes && <div className={styles.chips}>
       {currentChord.notes().map((chordNote) => {
         const label = notesInKey([chordNote], currentKey)[0].withOctave(undefined).toString()
         const isHeld = activeNotes.some(an => an.equalsWithoutOctave(chordNote))
@@ -185,9 +186,10 @@ export default function PracticePage({
           const label = notesInKey([wrongNote], currentKey)[0].withOctave(undefined).toString()
           return <Chip key={label} data-testid={`note-feedback-${label}-wrong`} label={label} tone="wrong"/>
         })}
-    </div>
+    </div>}
     <div className={styles.staff}>
-      <InteractiveStaff musicKey={currentKey} chords={staffChords} chordVoicings={staffVoicings}/>
+      <InteractiveStaff musicKey={currentKey} chords={staffChords} chordVoicings={staffVoicings}
+                        hideCurrentNotes={!settings.showChordNotes}/>
     </div>
     {settings?.timerEnabled &&
       <progress className={styles.timer} value={timerProgress} max={100} aria-label="Time left"/>}

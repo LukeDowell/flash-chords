@@ -31,6 +31,7 @@ export function PracticeSettings({
   return <div className={styles.root}>
     <fieldset className={styles.group}>
       <legend>App Settings</legend>
+      <Checkbox label="Show chord notes" checked={settings.showChordNotes} onChange={set('showChordNotes')}/>
       <Checkbox label="Timer Enabled" checked={settings.timerEnabled} onChange={set('timerEnabled')}/>
       <label className={styles.number}>
         <span>Timer countdown (seconds)</span>

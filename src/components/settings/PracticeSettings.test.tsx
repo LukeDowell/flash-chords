@@ -33,4 +33,14 @@ describe('the practice settings component', () => {
     expect(screen.getByLabelText('Triads')).toBeDisabled()
     expect(screen.getByLabelText('Sevenths')).toBeEnabled()
   })
+
+  it('should let players hide the chord notes and practice from the symbol alone', async () => {
+    const mockCallback = jest.fn()
+    render(<PracticeSettings settings={DEFAULT_PRACTICE_SETTINGS} onSettingsUpdate={mockCallback}/>)
+
+    expect(screen.getByLabelText('Show chord notes')).toBeChecked()
+    await userEvent.click(screen.getByLabelText('Show chord notes'))
+
+    expect(mockCallback).toHaveBeenCalledWith({...DEFAULT_PRACTICE_SETTINGS, showChordNotes: false})
+  })
 })
