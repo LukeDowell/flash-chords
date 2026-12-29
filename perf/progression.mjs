@@ -104,9 +104,8 @@ page.on('pageerror', e => pageErrors.push(e.message.split('\n')[0]))
 if (THROTTLE > 1) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', {rate: THROTTLE})
 await page.goto(URL, {waitUntil: 'networkidle'})
 await page.mouse.click(600, 600) // user gesture for the AudioContext
-await page.getByLabel('open-drawer').click()
-await page.getByText('Perf Harness Keyboard').first().waitFor({timeout: 5000}).catch(() => {})
-await page.keyboard.press('Escape')
+// The MIDI input selector connects the first keyboard on page load
+await page.waitForFunction(name => [...document.querySelectorAll('select')].some(s => s.value === name), 'Perf Harness Keyboard', {timeout: 5000})
 await page.waitForTimeout(1500)
 
 fs.mkdirSync(OUT, {recursive: true})

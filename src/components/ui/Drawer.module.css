@@ -26,6 +26,10 @@
   gap: var(--space-3);
 }
 
+.panel:focus {
+  outline: none;
+}
+
 .left .panel {
   left: 0;
   border-right: 1px solid var(--line);

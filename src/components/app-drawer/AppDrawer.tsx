@@ -1,48 +1,28 @@
 'use client'
 
-import {Button, Stack, SwipeableDrawer} from "@mui/material";
-import {Menu} from "@mui/icons-material";
 import LogoSvg from "@/components/images/Icon";
 import Link from "next/link";
+import {usePathname} from "next/navigation";
 import {MidiInputSelector} from "@/components/midi-input-selector/MidiInputSelector";
 import {DEFAULT_SAMPLE, MidiSoundSelector, SAMPLES} from "@/components/midi-sound-selector/MidiSoundSelector";
 import {usePersistentState} from "@/lib/react/usePersistentState";
 import React, {useState} from "react";
 import MidiPiano from "@/lib/music/MidiPiano";
 import {useAudio} from "@/lib/react/hooks";
-import {styled} from "@mui/system";
 import {InstrumentContext, MidiInputContext, MidiPianoContext, WebAudioContext} from "@/lib/react/contexts";
+import {Button} from "@/components/ui/Button";
+import {Drawer} from "@/components/ui/Drawer";
+import {MenuIcon} from "@/components/ui/icons";
+import {cx} from "@/components/ui/cx";
+import styles from "./AppDrawer.module.css";
 import MIDIInput = WebMidi.MIDIInput;
 
-const AppHeader = styled('div')`
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-start;
-  padding: 0 1rem 0 1rem;
-  position: absolute;
-
-  .header-image {
-    margin-top: 8px;
-    width: 3.5rem;
-    height: 3.5rem;
-  }
-
-  .header-image:hover {
-    transition: transform .25s;
-    transform: scale(1.1, 1.1);
-  }
-`
-
-const SwipeDrawer = styled(SwipeableDrawer)`
-  text-align: center;
-  width: 35vw;
-`
-
-const NavButton = styled(Button)`
-  font-size: 1.5rem;
-  font-weight: bold;
-  width: 30vw;
-`
+const PAGES: Array<[href: string, label: string]> = [
+  ['/', 'Home'],
+  ['/progression', 'Progression'],
+  ['/scale', 'Scale'],
+  ['/altscale', 'Grand Staff'],
+]
 
 type Props = {
   children?: React.ReactNode
@@ -63,15 +43,16 @@ export default function AppDrawer({children}: Props) {
     setMidiPiano(new MidiPiano(input))
   }
 
+  const pathname = usePathname()
+  const close = () => setIsDrawerOpen(false)
+
   return <>
-    <AppHeader>
-      <Button
-        aria-label={'open-drawer'}
-        onClick={() => setIsDrawerOpen(!isDrawerOpen)}>
-        <Menu sx={{width: '3.5rem', height: '3.5rem'}}/>
+    <header className={styles.header}>
+      <Button variant="icon" aria-label="open-drawer" onClick={() => setIsDrawerOpen(true)}>
+        <MenuIcon/>
       </Button>
-      <LogoSvg className={'header-image'}/>
-    </AppHeader>
+      <LogoSvg className={styles.logo} aria-hidden="true"/>
+    </header>
     <MidiPianoContext.Provider value={midiPiano}>
       <MidiInputContext.Provider value={midiContext}>
         <WebAudioContext.Provider value={audioContext}>
@@ -81,28 +62,19 @@ export default function AppDrawer({children}: Props) {
         </WebAudioContext.Provider>
       </MidiInputContext.Provider>
     </MidiPianoContext.Provider>
-    <SwipeDrawer
-      data-testid={'SettingsDrawer'}
-      anchor={'left'}
-      open={isDrawerOpen}
-      onClose={() => setIsDrawerOpen(false)}
-      onOpen={() => setIsDrawerOpen(true)}>
-      <Stack direction={'column'} spacing={2} sx={{padding: 1}}>
-        <Link href={'/'} onClick={() => setIsDrawerOpen(false)}>
-          <NavButton variant={'contained'}>Home</NavButton>
-        </Link>
-        <Link href={'/progression'} onClick={() => setIsDrawerOpen(false)}>
-          <NavButton variant={'contained'}>Progression</NavButton>
-        </Link>
-        <Link href={'/scale'} onClick={() => setIsDrawerOpen(false)}>
-          <NavButton variant={'contained'}>Scale</NavButton>
-        </Link>
-        <Link href={'/altscale'} onClick={() => setIsDrawerOpen(false)}>
-          <NavButton variant={'contained'}>Grand Staff</NavButton>
-        </Link>
+    {/* Stays mounted while closed, so the MIDI input selector connects a keyboard on page load */}
+    <Drawer open={isDrawerOpen} onClose={close} side="left" label="Menu">
+      <nav className={styles.nav}>
+        {PAGES.map(([href, label]) =>
+          <Link key={href} href={href} onClick={close} aria-current={pathname === href ? 'page' : undefined}
+                className={cx(styles.link, pathname === href && styles.current)}>
+            {label}
+          </Link>)}
+      </nav>
+      <section className={styles.devices} aria-label="Devices">
         <MidiInputSelector onInputSelected={handleInputSelected}/>
         <MidiSoundSelector value={sample} onSampleSelected={setSample}/>
-      </Stack>
-    </SwipeDrawer>
+      </section>
+    </Drawer>
   </>
 }

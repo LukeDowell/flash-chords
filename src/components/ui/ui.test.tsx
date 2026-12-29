@@ -60,6 +60,12 @@ describe('ui components', () => {
     expect(onClose).toHaveBeenCalledTimes(2)
   })
 
+  it('should focus the panel, not its first control, when the drawer opens', () => {
+    const {rerender} = render(<Drawer open={false} onClose={jest.fn()} label="Menu"><button>Home</button></Drawer>)
+    rerender(<Drawer open onClose={jest.fn()} label="Menu"><button>Home</button></Drawer>)
+    expect(document.activeElement).toHaveAttribute('data-drawer-panel')
+  })
+
   it('should keep the icon test ids the old MUI icons had', () => {
     render(<><MenuIcon/><SettingsIcon/><CheckIcon/></>)
     ;['MenuIcon', 'SettingsIcon', 'CheckIcon'].forEach(id => expect(screen.getByTestId(id)).toBeInTheDocument())

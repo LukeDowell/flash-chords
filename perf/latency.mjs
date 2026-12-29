@@ -94,9 +94,8 @@ if (THROTTLE > 1) await (await context.newCDPSession(page)).send('Emulation.setC
 
 await page.goto(URL, {waitUntil: 'networkidle'})
 await page.mouse.click(600, 400) // user gesture so the app creates its AudioContext
-await page.getByLabel('open-drawer').click() // the input selector only mounts inside the drawer
-await page.getByText('Perf Harness Keyboard').first().waitFor({timeout: 5000}).catch(() => {})
-await page.keyboard.press('Escape')
+// The MIDI input selector connects the first keyboard on page load
+await page.waitForFunction(name => [...document.querySelectorAll('select')].some(s => s.value === name), 'Perf Harness Keyboard', {timeout: 5000})
 const audio = await page.waitForResponse(r => /soundfont|\.js$|\.mp3|\.ogg/.test(r.url()) && /gleitz|soundfont/i.test(r.url()), {timeout: 8000}).then(r => r.status()).catch(() => 'not requested')
 await page.waitForTimeout(1500) // let the soundfont decode
 console.error('soundfont response:', audio)

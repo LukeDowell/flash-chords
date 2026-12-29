@@ -17,13 +17,12 @@ describe('the app drawer', () => {
     const user = userEvent.setup()
     const first = render(<AppDrawer/>)
     await user.click(screen.getByTestId('MenuIcon'))
-    fireEvent.mouseDown(screen.getByRole('combobox', {name: /MIDI Instrument/}))
-    fireEvent.click(await screen.findByRole('option', {name: 'marimba'}))
+    await user.selectOptions(screen.getByRole('combobox', {name: /MIDI Instrument/}), 'marimba')
     first.unmount()
 
     render(<AppDrawer/>)
     await user.click(screen.getByTestId('MenuIcon'))
-    expect(screen.getByRole('combobox', {name: /MIDI Instrument/}).textContent).toContain('marimba')
+    expect(screen.getByRole('combobox', {name: /MIDI Instrument/})).toHaveValue('marimba')
   })
 
   it('should ignore a stored instrument that no longer exists', async () => {
@@ -31,7 +30,7 @@ describe('the app drawer', () => {
     const user = userEvent.setup()
     render(<AppDrawer/>)
     await user.click(screen.getByTestId('MenuIcon'))
-    expect(screen.getByRole('combobox', {name: /MIDI Instrument/}).textContent).toContain('electric_grand_piano')
+    expect(screen.getByRole('combobox', {name: /MIDI Instrument/})).toHaveValue('electric_grand_piano')
   })
 
   it('should render', () => {
@@ -67,13 +66,9 @@ describe('the app drawer', () => {
     await user.click(screen.getByTestId('MenuIcon'))
     await waitFor(() => expect(firstInput.addEventListener).toHaveBeenCalled())
 
-    const inputSelector = await waitFor(() => {
-      const combo = screen.getAllByRole('combobox').find(el => el.textContent?.includes('piano-1'))
-      expect(combo).toBeDefined()
-      return combo!
-    })
-    fireEvent.mouseDown(inputSelector)
-    await user.click(await screen.findByRole('option', {name: 'piano-2'}))
+    const inputSelector = screen.getByRole('combobox', {name: /MIDI Input/})
+    await waitFor(() => expect(inputSelector).toHaveValue('piano-1'))
+    await user.selectOptions(inputSelector, 'piano-2')
 
     await waitFor(() => expect(secondInput.addEventListener).toHaveBeenCalled())
     expect(firstInput.removeEventListener).toHaveBeenCalled()

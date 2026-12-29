@@ -487,6 +487,7 @@ interface Props {
  */
 export function Drawer({open, onClose, side = 'left', label, children}: Props) {
   const ref = useRef<HTMLDialogElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const dialog = ref.current
@@ -494,6 +495,9 @@ export function Drawer({open, onClose, side = 'left', label, children}: Props) {
     if (open && !dialog.open) {
       if (typeof dialog.showModal === 'function') dialog.showModal()
       else dialog.setAttribute('open', '')
+      // showModal focuses the first link, which draws a focus ring after a tap; focusing
+      // the panel keeps focus inside the dialog without highlighting anything
+      panelRef.current?.focus()
     } else if (!open && dialog.open) {
       if (typeof dialog.close === 'function') dialog.close()
       else dialog.removeAttribute('open')
@@ -508,7 +512,7 @@ export function Drawer({open, onClose, side = 'left', label, children}: Props) {
                  onClick={e => {
                    if (e.target === ref.current) onClose()
                  }}>
-    <div className={styles.panel}>{children}</div>
+    <div ref={panelRef} tabIndex={-1} data-drawer-panel="" className={styles.panel}>{children}</div>
   </dialog>
 }
 ```
@@ -542,6 +546,10 @@ export function Drawer({open, onClose, side = 'left', label, children}: Props) {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+}
+
+.panel:focus {
+  outline: none;
 }
 
 .left .panel {

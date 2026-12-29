@@ -1,5 +1,6 @@
 import {MidiInputSelector} from "@/components/midi-input-selector/MidiInputSelector";
 import {act, fireEvent, render, screen, waitFor} from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import MIDIInput = WebMidi.MIDIInput;
 import {STORAGE_PREFIX} from "@/lib/react/usePersistentState";
 
@@ -16,9 +17,7 @@ describe('midi input selector', () => {
     })
 
     render(<MidiInputSelector/>)
-    fireEvent.mouseDown(screen.getByRole('combobox'))
-
-    await waitFor(() => expect(screen.getByRole('option').textContent).toBe(expectedInputName))
+    await waitFor(() => expect(screen.getByRole('option', {name: expectedInputName})).toBeInTheDocument())
   })
 
   it('should register the statechange listener only once across re-renders', async () => {
@@ -33,7 +32,7 @@ describe('midi input selector', () => {
 
     render(<MidiInputSelector/>)
 
-    await waitFor(() => expect(screen.getByRole('combobox').textContent).toContain('piano'))
+    await waitFor(() => expect(screen.getByRole('combobox')).toHaveValue('piano'))
     expect(addEventListener.mock.calls.filter(([type]) => type === 'statechange')).toHaveLength(1)
   })
 
@@ -93,16 +92,15 @@ describe('midi input selector', () => {
 
     render(<MidiInputSelector/>)
 
-    await waitFor(() => expect(screen.getByRole('combobox').textContent).toContain('first-piano'))
+    await waitFor(() => expect(screen.getByRole('combobox')).toHaveValue('first-piano'))
   })
 
   it('should remember an input the user picks', async () => {
     twoInputs()
     render(<MidiInputSelector/>)
-    await waitFor(() => expect(screen.getByRole('combobox').textContent).toContain('first-piano'))
+    await waitFor(() => expect(screen.getByRole('combobox')).toHaveValue('first-piano'))
 
-    fireEvent.mouseDown(screen.getByRole('combobox'))
-    fireEvent.click(await screen.findByRole('option', {name: 'second-piano'}))
+    await userEvent.selectOptions(screen.getByRole('combobox'), 'second-piano')
 
     await waitFor(() => expect(JSON.parse(localStorage.getItem(`${STORAGE_PREFIX}midi-input`)!!)).toBe('second-piano'))
   })

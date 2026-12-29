@@ -1,15 +1,8 @@
 'use client'
 
 import React, {useEffect, useState} from 'react';
-import {
-  FormControl,
-  FormHelperText,
-  InputLabel,
-  MenuItem,
-  OutlinedInput,
-  Select,
-  SelectChangeEvent
-} from "@mui/material";
+import {Select} from "@/components/ui/Select";
+import styles from "./MidiInputSelector.module.css";
 import {getMidiAccess} from "@/lib/midi/midi-access";
 import {loadStored, saveStored} from "@/lib/react/usePersistentState";
 import MIDIConnectionEvent = WebMidi.MIDIConnectionEvent;
@@ -83,23 +76,14 @@ export const MidiInputSelector = ({onInputSelected}: Props) => {
     }).catch(() => setErrorMessage(MIDI_UNAVAILABLE_MESSAGE))
   }, [inputIds, selectedInput])
 
-  return <FormControl error={errorMessage !== ''}>
-    <InputLabel id="midi-input-label">MIDI Input</InputLabel>
-    <Select
-      labelId="midi-input-label"
-      defaultValue={""}
-      value={selectedInput}
-      onChange={(e: SelectChangeEvent) => handleInputSelected(e.target.value)}
-      input={<OutlinedInput label="MIDI Input"/>}
-      variant={"filled"}>
-      {
-        inputs.map((input) => (
-          <MenuItem key={input.name || input.id} value={input.name || input.id}>
-            {input.name || input.id}
-          </MenuItem>
-        ))
-      }
-    </Select>
-    {errorMessage !== '' && <FormHelperText>{errorMessage}</FormHelperText>}
-  </FormControl>
+  // With nothing plugged in, a disabled placeholder says so instead of an empty picker
+  const options = inputs.length > 0
+    ? inputs.map(input => ({value: input.name || input.id, label: input.name || input.id}))
+    : [{value: '', label: 'No MIDI keyboard found'}]
+
+  return <div className={styles.field}>
+    <Select label="MIDI Input" value={selectedInput} options={options} disabled={inputs.length === 0}
+            onChange={value => handleInputSelected(value)}/>
+    {errorMessage !== '' && <p role="alert" className={styles.error}>{errorMessage}</p>}
+  </div>
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react';
-import {FormControl, InputLabel, MenuItem, OutlinedInput, Select, SelectChangeEvent} from "@mui/material";
+import {Select} from "@/components/ui/Select";
 
 export const DEFAULT_SAMPLE = 'electric_grand_piano'
 
@@ -10,28 +10,12 @@ export interface Props {
   onSampleSelected: (sample: string) => any;
 }
 
-// Controlled by AppDrawer, which owns (and persists) the chosen sample
-export const MidiSoundSelector = ({value = DEFAULT_SAMPLE, onSampleSelected}: Props) => {
+const label = (sample: string) => sample.replace(/_+/g, ' ')
 
-  return <FormControl>
-    <InputLabel id="midi-sound-label">MIDI Instrument</InputLabel>
-    <Select
-      labelId="midi-sound-label"
-      defaultValue={"None"}
-      value={value}
-      onChange={(e: SelectChangeEvent) => onSampleSelected(e.target.value)}
-      input={<OutlinedInput label="MIDI Instrument"/>}
-    >
-      {
-        SAMPLES.map((sample) => (
-          <MenuItem key={sample} value={sample}>
-            {sample}
-          </MenuItem>
-        ))
-      }
-    </Select>
-  </FormControl>
-}
+// Controlled by AppDrawer, which owns (and persists) the chosen sample
+export const MidiSoundSelector = ({value = DEFAULT_SAMPLE, onSampleSelected}: Props) =>
+  <Select label="MIDI Instrument" value={value} onChange={onSampleSelected}
+          options={SAMPLES.map(sample => ({value: sample, label: label(sample)}))}/>
 
 export const SAMPLES = [
   "accordion",
