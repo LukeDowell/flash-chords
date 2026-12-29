@@ -108,7 +108,10 @@ export function useInstrument(sample = 'electric_grand_piano', listenToMidi?: bo
         const {note, midiNote, velocity, flag, time} = noteEvent
         switch (flag) {
           case "keydown":
-            audioContext.resume().then(() => player.start({note: midiNote, velocity}))
+            // Waiting on resume() defers the sound past any render the same key
+            // press triggers, so only wait when the context is actually suspended
+            if (audioContext.state === 'running') player.start({note: midiNote, velocity})
+            else audioContext.resume().then(() => player.start({note: midiNote, velocity}))
             break
           case "keyup":
             player.stop({stopId: midiNote})

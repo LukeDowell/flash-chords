@@ -53,6 +53,14 @@ const StyledVoicingRoot = styled('div')`
     flex: 1;
     text-align: left;
   }
+
+  &.success {
+    background-color: rgba(0, 255, 0, 0.2);
+  }
+
+  &.failure {
+    background-color: rgba(255, 0, 0, 0.2);
+  }
 `
 
 export interface VoicingResult {
@@ -73,17 +81,18 @@ const toVoicingComponent = (v: VoicingResult, i: number) => {
   const isSuccess = v.validNotes.length > 0
   const chordSymbol = v.chord.toString()
 
-  const Styled = styled(StyledVoicingRoot)({
-    backgroundColor: isSuccess ? "rgba(0, 255, 0, 0.2)" : "rgba(255, 0, 0, 0.2)"
-  })
-
-  return <Styled key={i} data-testid={isSuccess ? `${chordSymbol}-valid-voicing` : `${chordSymbol}-invalid-voicing`}>
+  // Row styles live on the static StyledVoicingRoot: creating a styled component
+  // per row per render remounted every row and injected new CSS on each key press
+  return <StyledVoicingRoot key={i}
+                            className={isSuccess ? 'success' : 'failure'}
+                            data-testid={isSuccess ? `${chordSymbol}-valid-voicing` : `${chordSymbol}-invalid-voicing`}>
     <span className="chord">{chordSymbol}</span>
     <span className="notes">{prettyNotes}</span>
-  </Styled>
+  </StyledVoicingRoot>
 }
 
-export const VoicingHistory = ({voicingResults}: Props) => {
+// Memoized so key presses, which only change the page's active notes, skip the table
+export const VoicingHistory = React.memo(function VoicingHistory({voicingResults}: Props) {
   const newestOnTopResults = [...voicingResults].reverse()
 
   return <StyledRoot>
@@ -95,4 +104,4 @@ export const VoicingHistory = ({voicingResults}: Props) => {
       {newestOnTopResults.map(toVoicingComponent)}
     </div>
   </StyledRoot>
-}
+})
