@@ -20,6 +20,9 @@ export const MidiInputSelector = ({onInputSelected}: Props) => {
   const [inputs, setInputs] = useState<MIDIInput[]>([])
   const [selectedInput, setSelectedInput] = useState<string>('')
   const [errorMessage, setErrorMessage] = useState<string>('')
+  // Bumped on every device change so the inputs are re-read even when clearing the
+  // list changes nothing, as when the page loaded with no keyboard connected
+  const [deviceChanges, setDeviceChanges] = useState(0)
   // MIDIInputs are complex objects, and the useEffect equality check gets messed up;
   // a joined string of ids is stable across renders with the same devices
   const inputIds = inputs.map(i => i.id).sort().join(',')
@@ -47,6 +50,7 @@ export const MidiInputSelector = ({onInputSelected}: Props) => {
         (connectionEvent: MIDIConnectionEvent) => {
           setSelectedInput('')
           setInputs([])
+          setDeviceChanges(n => n + 1)
         },
         {signal: abortController.signal}
       )
@@ -74,7 +78,7 @@ export const MidiInputSelector = ({onInputSelected}: Props) => {
         handleInputSelected(input.name || input.id, tempInputs, false)
       }
     }).catch(() => setErrorMessage(MIDI_UNAVAILABLE_MESSAGE))
-  }, [inputIds, selectedInput])
+  }, [inputIds, selectedInput, deviceChanges])
 
   // With nothing plugged in, a disabled placeholder says so instead of an empty picker
   const options = inputs.length > 0

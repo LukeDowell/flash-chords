@@ -104,4 +104,25 @@ describe('midi input selector', () => {
 
     await waitFor(() => expect(JSON.parse(localStorage.getItem(`${STORAGE_PREFIX}midi-input`)!!)).toBe('second-piano'))
   })
+
+  it('should pick up a keyboard plugged in after the page loaded with none', async () => {
+    let stateChangeListener: () => void = () => {
+    }
+    const inputs = new Map<string, MIDIInput>()
+    global.navigator.requestMIDIAccess = jest.fn().mockImplementation(() => Promise.resolve({
+      addEventListener: jest.fn().mockImplementation((type: string, cb: () => void) => {
+        if (type === 'statechange') stateChangeListener = cb
+      }),
+      inputs
+    }))
+    const onInputSelected = jest.fn()
+    render(<MidiInputSelector onInputSelected={onInputSelected}/>)
+    await waitFor(() => expect(screen.getByRole('combobox')).toBeDisabled())
+
+    inputs.set('id-1', {name: 'MidiKeys', id: 'id-1'} as MIDIInput)
+    act(() => stateChangeListener())
+
+    await waitFor(() => expect(screen.getByRole('combobox')).toHaveValue('MidiKeys'))
+    expect(onInputSelected).toHaveBeenCalledWith('MidiKeys', expect.objectContaining({id: 'id-1'}))
+  })
 })
