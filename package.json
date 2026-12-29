@@ -9,7 +9,8 @@
     "start": "next start -H 0.0.0.0 -p ${PORT:-8080}",
     "lint": "eslint .",
     "test": "jest --watch",
-    "test:ci": "jest --ci"
+    "test:ci": "jest --ci",
+    "perf": "node perf/latency.mjs"
   },
   "engines": {
     "node": ">=20.9"
@@ -50,6 +51,7 @@
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.2.0",
     "node-mocks-http": "^1.17.2",
+    "playwright": "^1.66.1",
     "ts-jest": "^29.4.1",
     "typescript": "5.9.2",
     "typescript-plugin-css-modules": "^5.1.0"

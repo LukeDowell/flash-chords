@@ -51,3 +51,5 @@ _static
 
 # Playwright MCP screenshots
 .playwright-mcp/
+
+/perf/results

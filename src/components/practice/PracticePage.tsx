@@ -1,6 +1,6 @@
 'use client'
 
-import React, {useCallback, useContext, useEffect, useState} from 'react';
+import React, {useCallback, useContext, useEffect, useMemo, useState} from 'react';
 import CheckIcon from '@mui/icons-material/Check'
 import SettingsIcon from '@mui/icons-material/Settings'
 import {useInstrument, useInterval} from "@/lib/react/hooks";
@@ -136,6 +136,11 @@ export default function PracticePage({
   const [voicingResults, setVoicingResults] = useState<VoicingResult[]>([])
   const [activeNotes, setActiveNotes] = useState<Note[]>([])
 
+  // Stable references so the staff, which wipes and redraws its SVG whenever these
+  // change, only redraws when the chord or history does and not on every key press
+  const staffChords = useMemo(() => [currentChord].concat(staffHistory(voicingResults).map(v => v.chord)), [currentChord, voicingResults])
+  const staffVoicings = useMemo(() => staffHistory(voicingResults).map(v => v.validNotes), [voicingResults])
+
   const generateNewChord = useCallback(() => {
     let [newChord, newKey] = generateChordFromSettings(settings)
     while (_.isEqual(currentChord, newChord)) {
@@ -224,8 +229,8 @@ export default function PracticePage({
         })}
     </Stack>
     <InteractiveStaff musicKey={currentKey}
-                      chords={[currentChord].concat(staffHistory(voicingResults).map(v => v.chord))}
-                      chordVoicings={staffHistory(voicingResults).map(v => v.validNotes)}
+                      chords={staffChords}
+                      chordVoicings={staffVoicings}
     />
     {settings?.timerEnabled && <LinearProgress className="timer" variant="determinate" value={timerProgress}/>}
     <VoicingHistory voicingResults={voicingResults}/>
