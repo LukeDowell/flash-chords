@@ -1,5 +1,6 @@
 'use client'
 
+import '@/styles/globals.css'
 import React from "react";
 import AppDrawer from "@/components/app-drawer/AppDrawer";
 import {AppRouterCacheProvider} from "@mui/material-nextjs/v16-appRouter";

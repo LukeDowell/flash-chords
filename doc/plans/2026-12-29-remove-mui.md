@@ -137,7 +137,6 @@ Expected: FAIL, "Cannot find module '@/components/ui/Button'".
   --space-4: 24px;
   --radius: 6px;
   --touch: 44px;
-  --font-ui: var(--font-roboto), system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 *, *::before, *::after {
@@ -149,6 +148,8 @@ html {
 }
 
 body {
+  /* next/font defines --font-roboto on <body>, so the font stack must be built here, not on :root */
+  --font-ui: var(--font-roboto), system-ui, -apple-system, 'Segoe UI', sans-serif;
   margin: 0;
   font-family: var(--font-ui);
   color: var(--ink);

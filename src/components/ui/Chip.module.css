@@ -1,0 +1,32 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+
+.held {
+  background: var(--good);
+  border-color: var(--good);
+  color: var(--paper);
+}
+
+.missing {
+  border-style: dashed;
+  color: var(--ink-quiet);
+}
+
+.wrong {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: var(--paper);
+}
+
+.wrong::before {
+  content: '✕';
+  margin-right: 4px;
+  font-size: 0.7em;
+}

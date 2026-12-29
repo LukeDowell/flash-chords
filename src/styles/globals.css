@@ -1,17 +1,62 @@
-body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+:root {
+  --ink: #1d1d1f;
+  --ink-quiet: #6b6b70;
+  --paper: #ffffff;
+  --line: #d8d6d0;
+  --surface: #f6f5f2;
+  --accent: #2f5d8a;
+  --good: #2e7d32;
+  --good-tint: rgba(46, 125, 50, 0.12);
+  --warn: #b26a00;
+  --warn-tint: rgba(178, 106, 0, 0.12);
+  --bad: #c62828;
+  --bad-tint: rgba(198, 40, 40, 0.12);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --radius: 6px;
+  --touch: 44px;
 }
 
-code {
-    font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  /* next/font defines --font-roboto on <body>, so the font stack must be built here, not on :root */
+  --font-ui: var(--font-roboto), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  margin: 0;
+  font-family: var(--font-ui);
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
 }
 
 a {
-    text-decoration: none;
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
