@@ -103,7 +103,7 @@ console.error('soundfont response:', audio)
 const chordLabels = () => page.$$eval('[data-testid^="note-feedback-"]', els => els
   .map(e => e.getAttribute('data-testid')).filter(id => !id.endsWith('-wrong'))
   .map(id => id.replace(/^note-feedback-/, '').replace(/-(held|missing)$/, '')))
-const symbol = () => page.$eval('.current-chord-symbol', e => e.textContent)
+const symbol = () => page.$eval('[data-testid="chord-symbol"]', e => e.textContent)
 
 const runStart = await page.evaluate(() => performance.now())
 const wrongNote = [], chordNote = [], chordSuccess = []
@@ -124,7 +124,7 @@ for (let i = 0; i < CHORDS; i++) {
     const last = j === notes.length - 1
     const label = labels[j]
     const r = await page.evaluate(([m, label, last, before]) => window.__perf.press(m, last
-      ? () => document.querySelector('.current-chord-symbol')?.textContent !== before
+      ? () => document.querySelector('[data-testid="chord-symbol"]')?.textContent !== before
       : () => !!document.querySelector(`[data-testid="note-feedback-${label}-held"]`)), [m, label, last, before])
     ;(last ? chordSuccess : chordNote).push(r)
     await page.waitForTimeout(15)

@@ -1,0 +1,71 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: var(--space-2);
+}
+
+.settingsButton {
+  align-self: flex-end;
+  margin-right: var(--space-2);
+}
+
+.prompt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.symbol {
+  font-size: 10vmax;
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.success {
+  width: 32px;
+  height: 32px;
+  color: var(--good);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.staff :global(#vexflow-output) {
+  min-height: 280px;
+}
+
+.staff :global(#vexflow-output svg) {
+  overflow: visible;
+}
+
+.timer {
+  width: 50%;
+  height: 6px;
+  margin-bottom: 5rem;
+  appearance: none;
+  border: none;
+  border-radius: 3px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.timer::-webkit-progress-bar {
+  background: var(--surface);
+}
+
+.timer::-webkit-progress-value {
+  background: var(--ink-quiet);
+  transition: width 100ms linear;
+}
+
+.timer::-moz-progress-bar {
+  background: var(--ink-quiet);
+}

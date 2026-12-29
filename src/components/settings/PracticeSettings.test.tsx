@@ -16,4 +16,21 @@ describe('the practice settings component', () => {
 
     expect(mockCallback).toHaveBeenCalledWith(expectedSettings)
   })
+
+  it('should save the timer in milliseconds when given seconds', async () => {
+    const mockCallback = jest.fn()
+    render(<PracticeSettings settings={DEFAULT_PRACTICE_SETTINGS} onSettingsUpdate={mockCallback}/>)
+
+    const field = screen.getByLabelText('Timer countdown (seconds)')
+    await userEvent.clear(field)
+    await userEvent.type(field, '5')
+
+    expect(mockCallback).toHaveBeenLastCalledWith({...DEFAULT_PRACTICE_SETTINGS, timerMilliseconds: 5000})
+  })
+
+  it('should not let triads and sevenths both be turned off', () => {
+    render(<PracticeSettings settings={{...DEFAULT_PRACTICE_SETTINGS, seventhsEnabled: false}}/>)
+    expect(screen.getByLabelText('Triads')).toBeDisabled()
+    expect(screen.getByLabelText('Sevenths')).toBeEnabled()
+  })
 })

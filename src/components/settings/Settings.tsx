@@ -2,7 +2,7 @@ export interface Settings {
   /** Whether the chord voicing is timed */
   timerEnabled: boolean,
 
-  /** The amount of time in whole seconds a user has to correctly input a voicing */
+  /** How long, in milliseconds, the player has to voice the chord */
   timerMilliseconds: number,
 
   /** Whether chords with the following properties may be generated */

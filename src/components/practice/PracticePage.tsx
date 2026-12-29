@@ -1,15 +1,18 @@
 'use client'
 
 import React, {useCallback, useContext, useEffect, useMemo, useState} from 'react';
-import CheckIcon from '@mui/icons-material/Check'
-import SettingsIcon from '@mui/icons-material/Settings'
 import {useInstrument, useInterval} from "@/lib/react/hooks";
 import {DEFAULT_PRACTICE_SETTINGS, Settings} from "@/components/settings/Settings";
 import {PracticeSettings} from "@/components/settings/PracticeSettings";
 import {Note} from "@/lib/music/Note";
 import _ from "lodash";
 import {VoicingHistory, VoicingResult} from "./VoicingHistory";
-import {Alert, Chip, Drawer, IconButton, LinearProgress, Stack} from "@mui/material";
+import {Alert} from "@/components/ui/Alert";
+import {Button} from "@/components/ui/Button";
+import {Chip} from "@/components/ui/Chip";
+import {Drawer} from "@/components/ui/Drawer";
+import {CheckIcon, SettingsIcon} from "@/components/ui/icons";
+import styles from "./PracticePage.module.css";
 import {
   CIRCLE_OF_FIFTHS,
   diatonicChords,
@@ -20,7 +23,6 @@ import {
 } from "@/lib/music/Circle";
 import {InteractiveStaff} from "@/components/interactivestaff/InteractiveStaff";
 import {Chord} from "@/lib/music/Chord";
-import {styled} from "@mui/system";
 import {NoteEvent} from "@/lib/music/MidiPiano";
 import {InstrumentContext, MidiInputContext, MidiPianoContext} from "@/lib/react/contexts";
 import {usePersistentState} from "@/lib/react/usePersistentState";
@@ -82,41 +84,6 @@ export const generateChordFromSettings = (settings: Settings): [Chord, MusicKey]
   return _.sample(candidates)!!
 }
 
-
-const StyledRoot = styled('div')`
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: center;
-
-  .timer {
-    margin-top: 0;
-    width: 50%;
-    height: 1vmax;
-    margin-bottom: 5rem
-  }
-
-  #vexflow-output {
-    min-height: 280px;
-  }
-
-  #vexflow-output svg {
-    overflow: visible;
-  }
-`
-
-const ChordSymbolPrompt = styled('div')`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 1;
-
-  .current-chord-symbol {
-    font-size: 10vmax;
-    margin-top: 0;
-    margin-bottom: 0;
-  }
-`
 
 export default function PracticePage({
                                        initialChord = new Chord('Db', 'Major'),
@@ -190,52 +157,43 @@ export default function PracticePage({
     } else setTimerProgress(Math.floor((timeLeft / (settings.timerMilliseconds)) * 100))
   }, 100)
 
-  return <StyledRoot>
-    <IconButton aria-label="open-settings"
-                style={{alignSelf: 'flex-end'}}
-                onClick={() => setIsSettingsOpen(true)}>
+  return <div className={styles.root}>
+    <Button variant="icon" aria-label="open-settings" className={styles.settingsButton}
+            onClick={() => setIsSettingsOpen(true)}>
       <SettingsIcon/>
-    </IconButton>
-    <Drawer anchor="right"
-            open={isSettingsOpen}
-            onClose={() => setIsSettingsOpen(false)}>
+    </Button>
+    <Drawer side="right" label="Practice settings" open={isSettingsOpen} onClose={() => setIsSettingsOpen(false)}>
       <PracticeSettings settings={settings} onSettingsUpdate={setSettings}/>
     </Drawer>
     {!midiInput &&
-      <Alert severity="info">
+      <Alert>
         Connect a MIDI keyboard, then pick it under &quot;MIDI Input&quot; in the menu (top left) to start playing
       </Alert>}
-    <ChordSymbolPrompt>
-      <h2 className="current-chord-symbol">{currentChord.toString()}</h2>
-      {shouldDisplaySuccess && <CheckIcon style={{color: "green"}}/>}
-    </ChordSymbolPrompt>
-    <Stack direction="row" spacing={1} sx={{marginBottom: 2}}>
-      {currentChord.notes().map((chordNote, i) => {
+    <div className={styles.prompt}>
+      <h2 className={styles.symbol} data-testid="chord-symbol">{currentChord.toString()}</h2>
+      {shouldDisplaySuccess && <CheckIcon className={styles.success}/>}
+    </div>
+    <div className={styles.chips}>
+      {currentChord.notes().map((chordNote) => {
         const label = notesInKey([chordNote], currentKey)[0].withOctave(undefined).toString()
         const isHeld = activeNotes.some(an => an.equalsWithoutOctave(chordNote))
         return <Chip key={label}
                      data-testid={`note-feedback-${label}-${isHeld ? 'held' : 'missing'}`}
                      label={label}
-                     size="small"
-                     color={isHeld ? 'success' : 'default'}
-                     variant={isHeld ? 'filled' : 'outlined'}/>
+                     tone={isHeld ? 'held' : 'missing'}/>
       })}
       {_.uniqBy(activeNotes.filter(an => !currentChord.notes().some(cn => an.equalsWithoutOctave(cn))),
         an => an.withOctave(undefined).toString())
         .map(wrongNote => {
           const label = notesInKey([wrongNote], currentKey)[0].withOctave(undefined).toString()
-          return <Chip key={label}
-                       data-testid={`note-feedback-${label}-wrong`}
-                       label={label}
-                       size="small"
-                       color="error"/>
+          return <Chip key={label} data-testid={`note-feedback-${label}-wrong`} label={label} tone="wrong"/>
         })}
-    </Stack>
-    <InteractiveStaff musicKey={currentKey}
-                      chords={staffChords}
-                      chordVoicings={staffVoicings}
-    />
-    {settings?.timerEnabled && <LinearProgress className="timer" variant="determinate" value={timerProgress}/>}
+    </div>
+    <div className={styles.staff}>
+      <InteractiveStaff musicKey={currentKey} chords={staffChords} chordVoicings={staffVoicings}/>
+    </div>
+    {settings?.timerEnabled &&
+      <progress className={styles.timer} value={timerProgress} max={100} aria-label="Time left"/>}
     <VoicingHistory voicingResults={voicingResults}/>
-  </StyledRoot>
+  </div>
 }

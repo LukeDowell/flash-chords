@@ -1,105 +1,57 @@
-import {Checkbox, FormControlLabel, FormGroup, FormLabel, styled, TextField} from "@mui/material";
-import {DEFAULT_PRACTICE_SETTINGS, Settings} from "./Settings";
+'use client'
 
+import React from "react";
+import {DEFAULT_PRACTICE_SETTINGS, Settings} from "./Settings";
+import {Checkbox} from "@/components/ui/Checkbox";
+import styles from "./PracticeSettings.module.css";
 
 export interface Props {
   settings?: Settings,
   onSettingsUpdate?: (settings: Settings) => void
 }
 
-const StyledRoot = styled('div')`
-  display: flex;
-  flex-direction: column;
-  width: 80%;
-  border: 2px solid black;
-`
+type Flag = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings]
+
+const CHORD_FLAGS: Array<[Flag, string]> = [
+  ['minorEnabled', 'Minor'],
+  ['majorEnabled', 'Major'],
+  ['augmentedEnabled', 'Augmented'],
+  ['diminishedEnabled', 'Diminished'],
+  ['halfDiminishedEnabled', 'Half Diminished'],
+  ['dominantEnabled', 'Dominant'],
+]
 
 export function PracticeSettings({
                                    settings = DEFAULT_PRACTICE_SETTINGS,
                                    onSettingsUpdate = () => {
                                    }
                                  }: Props) {
-  return <StyledRoot>
-    <FormGroup>
-      <FormLabel>App Settings</FormLabel>
-      <FormControlLabel control={
-        <Checkbox checked={settings?.timerEnabled}
-                  onClick={() => onSettingsUpdate({...settings, timerEnabled: !settings?.timerEnabled})}/>
-      } label="Timer Enabled"/>
+  const set = (flag: Flag) => (checked: boolean) => onSettingsUpdate({...settings, [flag]: checked})
 
-      <TextField
-        id="filled-number"
-        label="Timer Countdown Seconds"
-        type="text"
-        slotProps={{
-          inputLabel: {
-            shrink: true,
-          },
-          htmlInput: {
-            inputMode: "numeric",
-            pattern: "[0-9]*"
-          }
-        }}
-        variant="filled"
-        placeholder={String(settings?.timerMilliseconds / 1000)}
-
-        onChange={(e) => {
-          const value = parseInt(e.target.value)
-          if (!Number.isSafeInteger(value)) return
-          else onSettingsUpdate({...settings, timerMilliseconds: parseInt(e.target.value)})
-        }}
-      />
-    </FormGroup>
-    <FormGroup>
-      <FormLabel>Chord Settings</FormLabel>
-      <FormControlLabel control={
-        <Checkbox checked={settings?.triadsEnabled}
-                  onClick={() => {
-                    if (!settings?.seventhsEnabled) return
-                    onSettingsUpdate({...settings, triadsEnabled: !settings?.triadsEnabled})
-                  }}/>
-      } label="Triads"/>
-
-      <FormControlLabel control={
-        <Checkbox checked={settings?.seventhsEnabled}
-                  onClick={() => {
-                    if (!settings?.triadsEnabled) return
-                    onSettingsUpdate({...settings, seventhsEnabled: !settings?.seventhsEnabled})
-                  }}/>
-      } label="Sevenths"/>
-
-      <FormControlLabel control={
-        <Checkbox checked={settings?.minorEnabled}
-                  onClick={() => onSettingsUpdate({...settings, minorEnabled: !settings?.minorEnabled})}/>
-      } label="Minor"/>
-
-      <FormControlLabel control={
-        <Checkbox checked={settings?.majorEnabled}
-                  onClick={() => onSettingsUpdate({...settings, majorEnabled: !settings?.majorEnabled})}/>
-      } label="Major"/>
-
-      <FormControlLabel control={
-        <Checkbox checked={settings?.augmentedEnabled}
-                  onClick={() => onSettingsUpdate({...settings, augmentedEnabled: !settings?.augmentedEnabled})}/>
-      } label="Augmented"/>
-
-      <FormControlLabel control={
-        <Checkbox checked={settings?.diminishedEnabled}
-                  onClick={() => onSettingsUpdate({...settings, diminishedEnabled: !settings?.diminishedEnabled})}/>
-      } label="Diminished"/>
-
-      <FormControlLabel control={
-        <Checkbox checked={settings?.halfDiminishedEnabled}
-                  onClick={() => onSettingsUpdate({
-                    ...settings,
-                    halfDiminishedEnabled: !settings?.halfDiminishedEnabled
-                  })}/>
-      } label="Half Diminished"/>
-
-      <FormControlLabel control={
-        <Checkbox checked={settings?.dominantEnabled}
-                  onClick={() => onSettingsUpdate({...settings, dominantEnabled: !settings?.dominantEnabled})}/>
-      } label="Dominant"/>
-    </FormGroup>
-  </StyledRoot>
+  return <div className={styles.root}>
+    <fieldset className={styles.group}>
+      <legend>App Settings</legend>
+      <Checkbox label="Timer Enabled" checked={settings.timerEnabled} onChange={set('timerEnabled')}/>
+      <label className={styles.number}>
+        <span>Timer countdown (seconds)</span>
+        <input type="number" inputMode="numeric" min={1} defaultValue={settings.timerMilliseconds / 1000}
+               onChange={e => {
+                 const seconds = parseInt(e.target.value)
+                 if (Number.isSafeInteger(seconds) && seconds > 0) {
+                   onSettingsUpdate({...settings, timerMilliseconds: seconds * 1000})
+                 }
+               }}/>
+      </label>
+    </fieldset>
+    <fieldset className={styles.group}>
+      <legend>Chord Settings</legend>
+      {/* At least one of triads and sevenths stays on, so the other is disabled rather than ignoring taps */}
+      <Checkbox label="Triads" checked={settings.triadsEnabled} disabled={!settings.seventhsEnabled}
+                onChange={set('triadsEnabled')}/>
+      <Checkbox label="Sevenths" checked={settings.seventhsEnabled} disabled={!settings.triadsEnabled}
+                onChange={set('seventhsEnabled')}/>
+      {CHORD_FLAGS.map(([flag, label]) =>
+        <Checkbox key={flag} label={label} checked={settings[flag]} onChange={set(flag)}/>)}
+    </fieldset>
+  </div>
 }

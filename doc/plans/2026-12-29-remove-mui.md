@@ -546,6 +546,8 @@ export function Drawer({open, onClose, side = 'left', label, children}: Props) {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  /* Pages may center their text; the panel is always a left-aligned list */
+  text-align: start;
 }
 
 .panel:focus {

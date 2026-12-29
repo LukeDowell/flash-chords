@@ -1,0 +1,49 @@
+.root {
+  width: min(40rem, 90vw);
+  margin: var(--space-3) 0 var(--space-4);
+}
+
+.header, .row {
+  display: grid;
+  grid-template-columns: 7rem 1fr 5rem;
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+}
+
+.header {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--ink-quiet);
+}
+
+.row {
+  border-top: 1px solid var(--line);
+  font-size: 1.125rem;
+}
+
+.chord {
+  font-weight: 500;
+}
+
+.notes {
+  color: var(--ink-quiet);
+}
+
+.result {
+  justify-self: end;
+  font-size: 0.8125rem;
+}
+
+/* The word carries the meaning; the tint only reinforces it */
+.success .result {
+  color: var(--good);
+}
+
+.failure {
+  background: var(--bad-tint);
+}
+
+.failure .result {
+  color: var(--bad);
+}
